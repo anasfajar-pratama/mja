@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\PageSectionController;
 use App\Http\Controllers\Api\Admin\ResourceController;
 use App\Http\Controllers\Api\Admin\SettingsController;
+use App\Http\Controllers\Api\Admin\SpeakUpReportController;
 use App\Http\Controllers\Api\Admin\SummaryController;
 use App\Http\Controllers\Api\Admin\UploadController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\SiteController;
+use App\Http\Controllers\Api\SpeakUpController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,6 +20,7 @@ Route::get('/site', [SiteController::class, 'index']);
 Route::get('/settings', [SiteController::class, 'settings']);
 Route::get('/gallery', [SiteController::class, 'gallery']);
 Route::get('/services/{slug}', [SiteController::class, 'service']);
+Route::post('/speak-up', [SpeakUpController::class, 'store'])->middleware('throttle:10,1');
 
 /*
 |--------------------------------------------------------------------------
@@ -34,6 +38,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/admin/settings', [SettingsController::class, 'index']);
     Route::put('/admin/settings', [SettingsController::class, 'update']);
     Route::post('/admin/uploads', [UploadController::class, 'store']);
+
+    // Speak Up reports (declared before the generic {resource} routes)
+    Route::get('/admin/speak-up-reports', [SpeakUpReportController::class, 'index']);
+    Route::put('/admin/speak-up-reports/{id}', [SpeakUpReportController::class, 'update'])->whereNumber('id');
+    Route::delete('/admin/speak-up-reports/{id}', [SpeakUpReportController::class, 'destroy'])->whereNumber('id');
+
+    // Page section visibility & ordering (declared before the generic {resource} routes)
+    Route::get('/admin/page-sections', [PageSectionController::class, 'index']);
+    Route::post('/admin/page-sections/reorder', [PageSectionController::class, 'reorder']);
+    Route::patch('/admin/page-sections/{id}/active', [PageSectionController::class, 'updateActive'])->whereNumber('id');
 
     Route::patch('/admin/{resource}/reorder', [ResourceController::class, 'reorder']);
     Route::patch('/admin/{resource}/{id}/active', [ResourceController::class, 'toggleActive']);

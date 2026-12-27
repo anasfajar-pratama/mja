@@ -1,115 +1,254 @@
 # Implementasi & Deployment — MJA CMS ke Hostinger
 
-Panduan langkah demi langkah menaikkan **MJA CMS** (Laravel + React) ke hosting **Hostinger**.
+Panduan langkah demi langkah menaikkan **MJA CMS** (Laravel 12 + React/Vite) ke **Hostinger shared hosting** tanpa SSH, hanya lewat **hPanel → File Manager**.
+
+> **Penting — perbedaan dari panduan lama:**
+> - **Tidak perlu `php artisan storage:link`** dan **tidak boleh ada folder/symlink `storage` di dalam `public_html`**. File `/storage/...` sekarang dilayani oleh route Laravel di `backend/bootstrap/app.php`.
+> - **Tidak perlu Node.js, Composer, atau SSH di server.** `vendor/` dan hasil build frontend (`backend/public/app`) diupload dari komputer lokal.
+> - **Jangan jalankan `db:seed` di database yang sudah berisi data CMS** (seeder akan me-reset konten). Untuk update situs yang sudah jalan, cukup `migrate --force` atau impor database lokal.
+> - Build SPA tetap disajikan di `/app/assets/...`, tetapi halaman situs (`/`, `/speak-up`, `/admin/...`) dilayani Laravel dari root domain.
 
 ---
 
-## 1. Ringkasan arsitektur
+## 1. Ringkasan arsitektur & struktur folder di Hostinger
 
-- **Backend:** Laravel 12 (REST API + auth Sanctum + upload).
-- **Frontend:** React (Vite) — **sudah di-build** ke `backend/public/app`, jadi **tidak butuh Node.js di server**.
-- **Database:** MySQL.
-- **Satu server, satu domain:** Laravel menyajikan API (`/api`), gambar (`/storage`), dan SPA langsung di root `/`. Path lama `/app` diarahkan ke `/`.
+- **Backend:** Laravel 12 — API (`/api`), auth Sanctum, upload media, penyaji file `/storage/{path}`, dan penyaji SPA.
+- **Frontend:** React + Vite — **sudah di-build** ke `backend/public/app` (tidak butuh Node.js di server).
+- **Database:** MySQL (Hostinger).
+- **Satu domain/subdomain, satu document root:** `public_html`.
+
+Struktur yang direkomendasikan di Hostinger (folder proyek `mja` sejajar dengan `public_html`):
 
 ```
-public_html  (document root)  ->  mja-app/public
-                                   ├─ index.php      (front controller Laravel)
-                                   ├─ app/            (SPA React hasil build)
-                                   ├─ .htaccess
-                                   └─ storage/        (symlink -> ../../storage/app/public)
-mja-app/                     (di luar public_html — isi project Laravel)
-   ├─ app/  bootstrap/  config/  database/  routes/  storage/  vendor/  .env
+/home/uXXXXXX/
+├─ public_html/                          ← document root domain/subdomain
+│  ├─ index.php                          ← dari backend/public/index.php (require diubah, lihat langkah 5)
+│  ├─ .htaccess                          ← dari backend/public/.htaccess
+│  ├─ favicon.ico                        ← dari backend/public/favicon.ico
+│  ├─ robots.txt                         ← dari backend/public/robots.txt
+│  └─ app/                               ← dari backend/public/app (SPA hasil build)
+│     ├─ index.html
+│     └─ assets/
+│        ├─ index-XXXXXXXX.css
+│        └─ index-XXXXXXXX.js
+│
+└─ mja/                                  ← source project (DI LUAR public_html)
+   ├─ backend/                           ← seluruh isi folder backend lokal
+   │  ├─ app/  bootstrap/  config/  database/  public/  resources/  routes/  storage/  vendor/
+   │  ├─ .env                            ← dibuat di server (tidak diupload dari lokal)
+   │  ├─ artisan  composer.json  composer.lock
+   │  └─ storage/app/public/media/       ← gambar & upload (±2 MB, 76 file)
+   ├─ assets/                            ← opsional (hanya untuk MediaImportSeeder saat seed baru)
+   └─ frontend/                          ← opsional (tidak dibutuhkan runtime; JANGAN upload node_modules)
 ```
 
+Cara kerja penting:
+
+- **`backend/bootstrap/app.php`** sudah dikustomisasi:
+  - Saat request web, `public_path()` diarahkan ke `public_html` (membaca `DOCUMENT_ROOT`, atau mencari folder `public_html` di sebelah folder proyek untuk perintah CLI).
+  - Route **`GET /storage/{path}`** membaca file dari disk `public` (`backend/storage/app/public`) — jadi gambar tetap tampil **tanpa symlink**.
+- **`backend/routes/web.php`** menyajikan `public_html/app/index.html` untuk semua halaman SPA (`/`, `/speak-up`, `/admin/login`, `/admin/settings`, dll.), kecuali `/api`, `/storage`, dan `/up`.
+- **Jangan mengganti `backend/bootstrap/app.php`** dengan versi bawaan Laravel; file ini yang membuat layout `public_html` + `mja/backend` bekerja.
+- Kalau nama folder proyek di Hostinger berbeda (mis. `mja-app`), cukup sesuaikan semua path `../mja/backend/...` pada panduan ini.
+
 ---
 
-## 2. Yang dibutuhkan
+## 2. Yang baru / berubah di versi ini
 
-- Paket Hostinger dengan **PHP 8.2+** dan **MySQL** (Premium / Business / VPS). **SSH sangat disarankan** (Business ke atas).
-- Domain aktif + akses **hPanel**.
-- Akses File Manager / FTP (mis. FileZilla).
+Supaya tidak ada file atau migrasi yang tertinggal saat upload:
 
-> Ekstensi PHP yang perlu aktif (hPanel → Advanced → PHP Configuration): `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `zip`, `curl`, `ctype`, `tokenizer`, `xml`, `bcmath`, `dom`.
+**Fitur & halaman publik**
+
+- Halaman **Speak Up** (`/speak-up`) — konten ala ISS dengan skin MJA: hero, Kode Etik, Kebijakan Speak Up, Sistem Speak Up, Panduan & Proses, CTA.
+- **Popup form "Sampaikan pengaduan"** — data pengadu (mode rahasia/anonim), detail pengaduan, lampiran bukti (maks. 5 MB), pernyataan, dan nomor referensi.
+- Link **🛡️ Speak Up** di baris bawah footer (sejajar hak cipta).
+- Section selaras ISS: **Industri**, **Dampak (Statistik)**, **Pendekatan Kami**, **Wawasan**, dan varian hero **video** (`video_path`).
+
+**Backend / database**
+
+- Tabel baru: `speak_up_reports` (laporan pengaduan), `speak_up_sections` (panduan Speak Up), `page_sections` (urutan & status tampil section), `industries`, `impact_stats`, `approach_items`, `insight_cards`, plus kolom `hero_slides.video_path`.
+- Migrasi baru (urut):
+  - `2026_12_21_000000_add_iss_aligned_sections.php`
+  - `2026_12_21_000001_add_video_path_to_hero_slides.php`
+  - `2026_12_22_000000_create_speak_up_tables.php`
+  - `2026_12_22_000001_add_speak_up_content.php` → otomatis mengisi 30 setting `speakup.*` dan 7 panduan Speak Up **jika belum ada** (tidak menimpa data yang sudah diedit).
+  - `2026_12_27_000000_create_page_sections_table.php` → membuat tabel `page_sections` + mengisi default 16 section Beranda dan 6 section Halaman Speak Up (urutan & status aktif).
+- API publik baru: `POST /api/speak-up` (throttle 10×/menit) dengan lampiran disimpan di `storage/app/public/media/speak-up/`; `GET /api/site` menyertakan `page_sections` (urutan section aktif per halaman).
+- API admin baru: `GET|PUT|DELETE /api/admin/speak-up-reports`, serta `GET /api/admin/page-sections`, `POST /api/admin/page-sections/reorder`, `PATCH /api/admin/page-sections/{id}/active`.
+- Model baru: `SpeakUpReport`, `SpeakUpSection`, `PageSection`, `Industry`, `ImpactStat`, `ApproachItem`, `InsightCard`.
+- Seeder baru: `SpeakUpSeeder` (dipanggil di `DatabaseSeeder` setelah `SiteContentSeeder`).
+
+**Admin CMS**
+
+- Menu **Laporan → Laporan Speak Up** (`/admin/speak-up-reports`): daftar laporan, detail, ubah status (Baru/Diproses/Selesai), catatan internal, hapus (beserta lampiran).
+- Menu **Pengaturan → Kelola Section** (`/admin/sections`): atur urutan (naik/turun) dan aktif/nonaktifkan section untuk **Beranda** (16 section) dan **Halaman Speak Up** (6 section); perubahan langsung tersimpan otomatis dan dipakai halaman publik.
+- Menu **Konten → Panduan Speak Up** (`/admin/speakup-sections`).
+- Pengaturan Situs mendapat grup **Section Speak Up** (30 key `speakup.*`).
+- Dashboard menampilkan jumlah `speak_up_reports` dan shortcut ke Kelola Section.
+
+**Build frontend terbaru**
+
+- `backend/public/app/index.html`, `assets/index-9AJENort.css`, `assets/index-jWtkkhSP.js` (nama hash berubah setiap `npm run build`; selalu upload seluruh folder `app`).
 
 ---
 
-## 3. Build frontend di komputer lokal (sebelum upload)
+## 3. Persiapan di komputer lokal (sebelum upload)
+
+### 3.1 Build frontend
+
+Jika ada perubahan kode setelah build terakhir, jalankan:
 
 ```powershell
 cd F:\MJA\mja\frontend
 npm install --include=dev
-npm run build        # hasil masuk ke ../backend/public/app
+npm run build
 ```
 
-Pastikan terbentuk:
+Hasil build masuk ke `F:\MJA\mja\backend\public\app`. Pastikan berisi:
+
 ```
 backend/public/app/index.html
-backend/public/app/assets/*.css
-backend/public/app/assets/*.js
+backend/public/app/assets/index-XXXXXXXX.css
+backend/public/app/assets/index-XXXXXXXX.js
 ```
+
+> `npm run build` menjalankan `tsc --noEmit` dulu — kalau ada error TypeScript, build dibatalkan.
+
+### 3.2 Siapkan berkas upload (2 paket zip)
+
+**Paket A — untuk folder `mja/` (source Laravel):** zip folder `backend` lokal.
+
+Yang **wajib ikut**: `app/`, `bootstrap/`, `config/`, `database/`, `public/`, `resources/`, `routes/`, `storage/` (termasuk `storage/app/public/media/` ±2 MB), `vendor/` (±64 MB), `artisan`, `composer.json`, `composer.lock`.
+
+Yang **jangan ikut** di zip:
+
+- `backend/public/storage` → di lokal ini berupa **junction/symlink** (`storage:link`). Di Hostinger symlink tidak dipakai; pastikan tidak ikut ter-zip.
+- `backend/.env` → jangan upload `.env` lokal.
+- Isi log/cache lokal (opsional dibersihkan): `backend/storage/logs/*.log`, `backend/storage/framework/cache/data/*`, `sessions/*`, `views/*` (biarkan file `.gitignore`-nya).
+- `backend/tests` (opsional).
+
+**Paket B — untuk `public_html/`:** ambil isi `backend/public/` **kecuali folder `storage`**:
+
+```
+index.php
+.htaccess
+favicon.ico
+robots.txt
+app/            (index.html + assets/)
+```
+
+**Opsional:** zip folder `mja/assets` (2,7 MB) → hanya diperlukan kalau ingin `MediaImportSeeder` menyalin gambar saat seed baru. Jika `storage/app/public/media` sudah diupload, folder ini tidak wajib.
+
+> `frontend/` dan `frontend/node_modules` tidak perlu diupload ke server (kecuali ingin menyimpan source-nya). Ukuran `backend` ±67 MB (didominasi `vendor` 64 MB) — jika upload File Manager gagal karena ukuran, gunakan zip + Extract atau FTP FileZilla.
 
 ---
 
-## 4. Siapkan berkas untuk diupload
+## 4. Upload ke Hostinger
 
-Yang diupload = **isi folder `backend/`**:
-
-```
-app/  bootstrap/  config/  database/  public/  resources/  routes/  storage/
-artisan  composer.json  composer.lock  .htaccess (di dalam public/)
-```
-
-**Jangan upload:** `node_modules/`, folder `frontend/`, `.git/`, `backend/.env` lokal.
-
-Yang perlu diperhatikan:
-- Sertakan **`backend/storage/app/public/media/`** (gambar sudah terisi) agar gambar langsung tampil tanpa impor ulang.
-- **`vendor/`**: kalau server bisa menjalankan Composer via SSH, tidak perlu diupload. Kalau tidak ada Composer, **wajib upload `vendor/`** dari lokal.
-- `.env` **jangan** diupload — dibuat baru di server (langkah 7).
-
----
-
-## 5. Upload ke Hostinger
-
-### Opsi A — Document root diarahkan ke `public/` (disarankan)
-
-1. Upload isi `backend/` ke `/home/uXXXXXX/mja-app/` (di **luar** `public_html`).
-2. hPanel → **Websites → domain Anda → pengaturan website** → ubah **Document Root / Website Root Directory** ke `mja-app/public`
-   (label persis bisa berbeda tergantung tampilan hPanel; cari opsi *Change website root directory*). Jika domain utama tidak bisa diubah, buat **subdomain** lalu atur root-nya ke `mja-app/public`.
-
-   Alternatifnya, arahkan root ke `/home/uXXXXXX/mja-app/public` saat membuat Subdomain.
-
-### Opsi B — Isi `public/` dipindah ke `public_html/` (fallback universal)
-
-Bila document root tidak bisa diubah:
-
-1. Upload seluruh project ke `/home/uXXXXXX/mja-app/`.
-2. Pindahkan **semua isi** `mja-app/public/` (`index.php`, `app/`, `.htaccess`, `favicon.ico`, dll) ke `public_html/`.
-3. Edit `public_html/index.php`, sesuaikan dua baris require ke lokasi `mja-app`:
-   ```php
-   require __DIR__.'/../mja-app/vendor/autoload.php';
-   $app = require_once __DIR__.'/../mja-app/bootstrap/app.php';
+1. Login **hPanel → Files → File Manager**.
+2. Aktifkan tampilan file tersembunyi: ikon **Settings/Options → Show hidden files** (agar `.htaccess` dan `.env` terlihat).
+3. Di `/home/uXXXXXX/`, buat folder `mja` (jika belum ada). Upload **Paket A** ke `mja/`, lalu **Extract**.
+   Hasil akhir yang benar:
    ```
-4. Symlink storage dibuat di `public_html` (lihat langkah 10).
+   /home/uXXXXXX/mja/backend/artisan
+   /home/uXXXXXX/mja/backend/vendor/autoload.php
+   /home/uXXXXXX/mja/backend/storage/app/public/media/img01.webp
+   ```
+4. Pastikan `public_html` bersih dari file bawaan Hostinger yang bentrok (`default.php`, `index.html` placeholder, dll.).
+5. Upload **Paket B** ke `public_html/`, lalu **Extract** (langsung di dalam `public_html`, bukan folder `public` bersarang).
+   Hasil akhir:
+   ```
+   /home/uXXXXXX/public_html/index.php
+   /home/uXXXXXX/public_html/.htaccess
+   /home/uXXXXXX/public_html/app/index.html
+   /home/uXXXXXX/public_html/app/assets/index-*.js
+   ```
+6. **Pastikan TIDAK ada** `/home/uXXXXXX/public_html/storage` (baik folder maupun symlink). File media dilayani Laravel lewat route `/storage/{path}`. Jika dari deploy lama masih ada symlink `public_html/storage`, hapus.
 
 ---
 
-## 6. Buat database MySQL
+## 5. Edit `public_html/index.php`
+
+Karena `index.php` dipindah keluar dari `backend/public/`, path require dan maintenance harus diarahkan ke `../mja/backend/...`. Timpa isi `public_html/index.php` dengan:
+
+```php
+<?php
+
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+
+define('LARAVEL_START', microtime(true));
+
+// Maintenance mode...
+if (file_exists($maintenance = __DIR__.'/../mja/backend/storage/framework/maintenance.php')) {
+    require $maintenance;
+}
+
+// Register the Composer autoloader...
+require __DIR__.'/../mja/backend/vendor/autoload.php';
+
+// Bootstrap Laravel and handle the request...
+/** @var Application $app */
+$app = require_once __DIR__.'/../mja/backend/bootstrap/app.php';
+
+$app->handleRequest(Request::capture());
+```
+
+> Jika Anda menamai folder proyek `mja-app` alih-alih `mja`, ganti semua `../mja/backend/...` menjadi `../mja-app/backend/...` (atau sesuaikan dengan lokasi `backend` Anda). Pastikan `public_html/.htaccess` berisi aturan rewrite Laravel (sama dengan `backend/public/.htaccess`, jangan diedit; timpa jika ada `.htaccess` bawaan Hostinger/WordPress).
+
+---
+
+## 6. Database MySQL: pilih salah satu cara
+
+### 6.1 Buat database di Hostinger
 
 hPanel → **Databases → MySQL Databases**:
-1. Buat database, mis. `uXXXXXX_mja_cms`.
-2. Buat user + password, lalu **assign** ke database (All Privileges).
-3. Catat: **host** (biasanya `localhost`), **nama DB**, **user**, **password**.
+
+1. Buat database, mis. `uXXXXXX_mja`.
+2. Buat user + password, lalu **Assign** user ke database (All Privileges).
+3. Catat: **host** (umumnya `localhost`), **nama DB**, **user**, **password**.
+
+### 6.2 Opsi A — Impor database dari lokal (disarankan)
+
+Cara ini mempertahankan **semua konten/edit CMS** yang sudah Anda buat di lokal (termasuk konten Speak Up, pengaturan, akun admin, kredensial, dsb). Database lokal (`mja_cms`) sudah menjalankan seluruh migrasi terbaru.
+
+1. Di XAMPP lokal: buka `http://localhost/phpmyadmin` → pilih database `mja_cms` → **Export** → pilih **SQL** → **Go** → simpan file `.sql`.
+   - Jika muncul error saat impor karena `CREATE DATABASE/USE`, buka file SQL dan hapus baris `CREATE DATABASE`/`USE` (atau pilih opsi export tanpa "Add CREATE DATABASE / USE statement").
+2. Di Hostinger: hPanel → **Databases → phpMyAdmin** → pilih database Hostinger → tab **Import** → upload file `.sql` → **Go**.
+3. Setelah impor, cukup cek/selaraskan skema dengan menjalankan `migrate --force` via runner (langkah 9). Data tidak dihapus.
+
+### 6.3 Opsi B — Instalasi baru dari seeder
+
+Untuk situs baru yang kosong:
+
+1. Setelah `.env` diisi (langkah 7) dan runner siap (langkah 9), jalankan berurutan:
+   - `migrate --force`
+   - `db:seed --force`
+2. Seeder akan mengisi:
+   - `AdminUserSeeder` → admin `admin@mja.local` / `admin12345` (**ganti setelah login**)
+   - `MediaImportSeeder` → impor media dari `mja/assets` (kalau folder tidak ada, hanya peringatan — aman)
+   - `SiteContentSeeder` → seluruh konten situs (hero, layanan, industri, dampak, pendekatan, wawasan, legalitas, faq, dll.)
+   - `SpeakUpSeeder` → 30 setting `speakup.*` + 7 panduan Speak Up.
+3. `storage/app/public/media/` yang diupload tetap dipakai, jadi gambar langsung tampil.
+
+### 6.4 Update dari deploy lama (data produksi sudah ada)
+
+- Upload kode backend terbaru + build frontend terbaru.
+- Jalankan **hanya `migrate --force`** melalui runner. Migrasi `2026_12_22_000001_add_speak_up_content` akan menambahkan setting & panduan Speak Up secara otomatis tanpa menimpa yang sudah ada.
+- **JANGAN jalankan `db:seed --force`** — `SiteContentSeeder` men-truncate tabel konten & settings, `SpeakUpSeeder` me-reset konten Speak Up.
+- Tabel baru (`industries`, `impact_stats`, `approach_items`, `insight_cards`) yang kosong bisa diisi lewat admin, atau jalankan `db:seed --class=IssAlignmentSeeder --force` (⚠️ ini menimpa konten layanan/footer/setting terkait dengan default).
+- Cara paling aman tetap **impor database lokal** (Opsi A) bila Anda sudah mengedit konten di lokal.
 
 ---
 
 ## 7. Konfigurasi `.env` di server
 
-Buat file `mja-app/.env` (bisa copy dari `.env.example` lalu edit):
+Buat file baru `mja/backend/.env` lewat File Manager (New File), lalu isi:
 
 ```env
 APP_NAME="MJA CMS"
 APP_ENV=production
-APP_KEY=
+APP_KEY=base64:ISI_KUNCI_ANDA
 APP_DEBUG=false
 APP_URL=https://domainanda.com
 
@@ -120,185 +259,250 @@ APP_FAKER_LOCALE=id_ID
 DB_CONNECTION=mysql
 DB_HOST=localhost
 DB_PORT=3306
-DB_DATABASE=uXXXXXX_mja_cms
+DB_DATABASE=uXXXXXX_mja
 DB_USERNAME=uXXXXXX_mja
 DB_PASSWORD=passwordAnda
 
 SESSION_DRIVER=database
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=false
+SESSION_PATH=/
+SESSION_DOMAIN=null
+
 CACHE_STORE=database
 QUEUE_CONNECTION=database
 FILESYSTEM_DISK=public
 
-FRONTEND_URL=https://domainanda.com
-SANCTUM_STATEFUL_DOMAINS=domainanda.com
-
 LOG_CHANNEL=stack
 LOG_LEVEL=error
+
+FRONTEND_URL=https://domainanda.com
 ```
 
-Generate kunci aplikasi:
-```bash
-php artisan key:generate
-```
+Cara mendapatkan `APP_KEY` (pilih salah satu):
 
-> Tanpa `APP_KEY`, login admin dan enkripsi akan gagal.
+- **Dari lokal:** jalankan di `F:\MJA\mja\backend`:
+  ```powershell
+  php artisan key:generate --show
+  ```
+  Salin output `base64:...` ke `APP_KEY` di `.env` server (perintah `--show` tidak mengubah `.env` lokal).
+- **Di server:** tambahkan sementara `key:generate` di runner (langkah 9), buka sekali, lalu hapus dari daftar.
+
+Catatan:
+- `APP_URL` dan `FRONTEND_URL` wajib memakai **`https://`** tanpa garis miring di akhir.
+- `FILESYSTEM_DISK=public` penting untuk upload media.
+- `DB_HOST` biasanya `localhost`; jika berbeda, cek di hPanel → Databases.
+- Saat troubleshooting boleh set `APP_DEBUG=true` / `LOG_LEVEL=debug`, tapi **kembalikan `APP_DEBUG=false`** setelah selesai dan jalankan `optimize:clear` + `config:cache` ulang.
+- Jangan pernah mengupload `.env` lokal atau membagikan `APP_KEY`.
 
 ---
 
-## 8. Install Composer (via SSH)
+## 8. Permission & folder wajib
 
-**Kalau SSH tersedia:**
-```bash
-cd ~/mja-app
-composer install --no-dev --optimize-autoloader
+Lewat File Manager, pastikan folder ini ada dan dapat ditulis web server:
+
 ```
-Jika kehabisan memori:
-```bash
-COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev --optimize-autoloader
-```
-Jika `composer` belum ada, unduh dulu:
-```bash
-php -r "copy('https://getcomposer.org/installer','composer-setup.php');"
-php composer-setup.php
-php -r "unlink('composer-setup.php');"
-php composer.phar install --no-dev --optimize-autoloader
+mja/backend/storage/
+mja/backend/storage/app/public/media/
+mja/backend/storage/framework/cache/data/
+mja/backend/storage/framework/sessions/
+mja/backend/storage/framework/views/
+mja/backend/storage/logs/
+mja/backend/bootstrap/cache/
 ```
 
-**Kalau tidak ada SSH/Composer:** upload folder `vendor/` dari komputer lokal.
+- Biasanya default Hostinger (folder `755`, file `644`) sudah berfungsi.
+- Jika muncul error tulis log/cache/upload: klik kanan folder → **Permissions** → set `storage` dan `bootstrap/cache` menjadi **`775`** (recursive ke subfolder).
+- Folder kosong `storage/framework/{cache/data,sessions,views}`, `storage/logs`, `bootstrap/cache` bisa dibuat lewat File Manager jika tidak ikut ter-ekstrak.
+- Folder `storage/app/public/media/speak-up/` akan dibuat otomatis saat ada lampiran pengaduan pertama.
 
 ---
 
-## 9. Migrasi database & seeder awal
+## 9. Menjalankan perintah Artisan tanpa SSH (runner sementara)
 
-```bash
-cd ~/mja-app
-php artisan migrate --force
-php artisan db:seed --force
+Karena Hostinger shared hosting tidak memberi SSH, buat file **sementara** `public_html/_run.php`:
+
+```php
+<?php
+// ============================================================
+// FILE SEMENTARA — HAPUS SEGERA SETELAH SELESAI!
+// Buka lewat browser: https://domainanda.com/_run.php
+// ============================================================
+
+require __DIR__.'/../mja/backend/vendor/autoload.php';
+$app = require_once __DIR__.'/../mja/backend/bootstrap/app.php';
+
+$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+$kernel->bootstrap();
+
+$tasks = [
+    // Aktifkan hanya perintah yang sedang dibutuhkan (komentari sisanya).
+    'optimize:clear' => [],
+    'migrate' => ['--force' => true],
+
+    // HANYA untuk instalasi baru (database masih kosong):
+    // 'db:seed' => ['--force' => true],
+
+    // Hanya bila perlu generate APP_KEY dari server:
+    // 'key:generate' => ['--force' => true],
+
+    // Opsional (cache produksi):
+    // 'config:cache' => [],
+    // 'route:cache' => [],
+    // 'view:cache' => [],
+];
+
+foreach ($tasks as $command => $args) {
+    Illuminate\Support\Facades\Artisan::call($command, $args);
+    echo '<h3>'.htmlspecialchars($command).'</h3><pre>'
+        .htmlspecialchars(Illuminate\Support\Facades\Artisan::output())
+        .'</pre>';
+}
 ```
 
-Seeder mengisi seluruh konten dari `index3.html` + membuat admin default:
-- **Email:** `admin@mja.local`
-- **Password:** `admin12345`  → **GANTI setelah login.**
+Langkah:
 
-> `db:seed` akan mencoba impor media dari `../assets` (tidak ada di server) dan hanya memberi peringatan — aman. Gambar tetap tampil karena `storage/app/public/media/` ikut diupload (langkah 4).
+1. Simpan file di `public_html/_run.php`.
+2. Buka `https://domainanda.com/_run.php` di browser.
+3. Baca output setiap perintah sampai selesai tanpa error.
+4. Edit daftar `$tasks` lalu refresh untuk menjalankan perintah lain (mis. setelah `migrate` baru aktifkan `db:seed` untuk instalasi baru).
+5. **Hapus `public_html/_run.php` segera setelah selesai** — jangan biarkan file ini tertinggal di server.
 
-Alternatif sekali jalan (⚠️ menghapus semua data): `php artisan migrate:fresh --seed --force`.
+Catatan:
+
+- Script berjalan lewat web, jadi `DOCUMENT_ROOT` = `public_html`; `backend/bootstrap/app.php` otomatis memakai `public_html` sebagai public path.
+- Kalau halaman runner blank/500, cek `mja/backend/storage/logs/laravel.log`.
+- Jika import database SQL lokal sudah dilakukan dan tidak ada migrasi baru, **sebenarnya aplikasi sudah bisa jalan tanpa runner**; runner hanya diperlukan untuk migrate/seed/cache.
 
 ---
 
-## 10. Storage link (agar `/storage/...` bisa diakses)
+## 10. Optimasi produksi (cache)
 
-```bash
-cd ~/mja-app
-php artisan storage:link
+Setelah `.env` final dan migrasi selesai, jalankan lewat runner (satu per satu atau sekaligus):
+
+```
+optimize:clear  →  config:cache  →  route:cache  →  view:cache
 ```
 
-Kalau symlink diblokir (kebijakan shared hosting):
-```bash
-cd ~/mja-app/public
-ln -s ../storage/app/public storage      # buat symlink manual
-```
-Jika benar-benar tidak bisa, gambar bisa disajikan lewat route khusus — beri tahu saya untuk menambahkannya ke `routes/web.php`.
+Lalu hapus `_run.php`.
+
+- Setiap kali mengubah `.env`, `config/`, `routes/`, atau mengupload kode baru: jalankan **`optimize:clear`** dulu sebelum cache ulang.
+- Kalau `route:cache`/`config:cache` bermasalah di server, cukup `optimize:clear` dan biarkan tanpa cache — aplikasi tetap berfungsi normal.
 
 ---
 
-## 11. Permission
+## 11. Pengaturan PHP di hPanel
 
-```bash
-cd ~/mja-app
-chmod -R 775 storage bootstrap/cache
-```
-(Hostinger biasanya sudah ±755; yang penting folder `storage`, `storage/app/public`, `bootstrap/cache` **writable** oleh web server.)
+hPanel → **Advanced → PHP Configuration** (atau Websites → PHP Configuration):
 
----
+- **PHP 8.2+**
+- Ekstensi aktif: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `zip`, `curl`, `ctype`, `tokenizer`, `xml`, `bcmath`, `dom`
+- Nilai yang disarankan (untuk upload gambar, video hero, dan lampiran Speak Up):
 
-## 12. Optimasi produksi
-
-```bash
-cd ~/mja-app
-php artisan optimize:clear       # bersihkan cache lama (terutama setelah ubah .env)
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+```ini
+upload_max_filesize = 64M
+post_max_size = 64M
+memory_limit = 256M
+max_execution_time = 120
 ```
 
-> Setiap kali mengubah `.env`, jalankan `php artisan config:clear` (atau `optimize:clear`) lalu cache ulang.
+> Upload video hero di CMS dibatasi 50 MB dan lampiran pengaduan Speak Up 5 MB oleh validasi aplikasi. Jika `upload_max_filesize`/`post_max_size` Hostinger terlalu kecil, upload akan gagal sebelum sampai ke Laravel.
 
 ---
 
-## 13. SSL & HTTPS
+## 12. SSL & HTTPS
 
-hPanel → **Security → SSL** → pasang **Let's Encrypt** untuk domain, lalu aktifkan **Force HTTPS**.
-Pastikan `APP_URL` memakai `https://`.
+hPanel → **Security → SSL** → pasang **Let's Encrypt** untuk domain/subdomain → aktifkan **Force HTTPS**.
+Pastikan `APP_URL` dan `FRONTEND_URL` di `.env` memakai `https://`.
 
 ---
 
-## 14. Uji coba setelah go-live
+## 13. Uji coba setelah go-live
 
 | Uji | Harapan |
 |---|---|
-| `https://domainanda.com` | landing page tampil (hero, layanan, galeri) |
-| `https://domainanda.com/app` | redirect ke `/` |
-| `https://domainanda.com/storage/media/img01.webp` | gambar logo tampil (200) |
-| `https://domainanda.com/admin/login` | halaman login admin |
-| Login admin | bisa masuk dashboard & edit konten |
-| Tombol WhatsApp & peta | berfungsi |
-| Refresh `.../admin/settings` | tidak 404 (SPA catch-all) |
+| `https://domainanda.com/` | Landing tampil: hero (varian gelap/terang/video bila aktif), Solusi, Layanan, Industri, Dampak, Pendekatan, Wawasan, Tentang, Strategic, Legalitas, Customer, Galeri, Testimoni, FAQ, CTA, Kontak |
+| `https://domainanda.com/storage/media/img01.webp` | Gambar logo tampil (200) — dilayani route Laravel, tanpa symlink |
+| `https://domainanda.com/app/assets/...` | CSS/JS hasil build 200 (tidak ada 404) |
+| `https://domainanda.com/app` | Redirect ke `/` |
+| `https://domainanda.com/admin/login` | Halaman login admin tampil |
+| Login admin | Masuk dashboard; statistik termasuk **speak up reports** |
+| Sidebar admin | Ada menu baru: **Industri**, **Dampak (Statistik)**, **Pendekatan Kami**, **Wawasan**, **Panduan Speak Up**, **Laporan Speak Up**, **Kelola Section** |
+| Admin → Kelola Section | Tab **Beranda** (16 section) & **Halaman Speak Up** (6 section); toggle tampil/sembunyi dan tombol naik/turun tersimpan otomatis; perubahan langsung terlihat di halaman publik |
+| Pengaturan Situs | Ada grup **Section Speak Up** (30 key `speakup.*`) |
+| `https://domainanda.com/speak-up` | Halaman Speak Up tampil dengan skin MJA |
+| Footer landing & Speak Up | Link **🛡️ Speak Up** ada di baris bawah sejajar hak cipta dan bisa diklik |
+| Klik **Sampaikan pengaduan** | Popup form muncul; isi mode rahasia/anonim; kirim → tampil nomor referensi |
+| Admin → Laporan Speak Up | Laporan masuk tampil; **Detail** menampilkan data pengadu, deskripsi, lampiran; ubah status/catatan tersimpan; **Hapus** berhasil |
+| Uji lampiran pengaduan | Upload PDF/JPG/PNG/DOC/DOCX ≤5 MB berhasil & bisa dibuka dari admin |
+| Upload media di CMS | Upload gambar berhasil (storage writable) |
+| Refresh `/speak-up`, `/admin/settings`, `/admin/speak-up-reports` | Tidak 404 (SPA catch-all) |
+| `GET /api/site` | JSON berisi `speakup_sections` dan setting `speakup.*` |
+| Peta & tombol WhatsApp | Berfungsi |
 
 ---
 
-## 15. Update setelah go-live (redeploy)
+## 14. Update / redeploy setelah go-live
 
-1. Ubah kode di lokal → `cd frontend && npm run build`.
-2. Upload ulang `backend/public/app` (dan file yang berubah) ke server.
-3. Jika ada perubahan database: `php artisan migrate --force`.
-4. Jika `.env` berubah: `php artisan optimize:clear && php artisan config:cache`.
-
----
-
-## 16. Backup
-
-- hPanel → **Files → Backups** (aktifkan backup otomatis mingguan).
-- Export database berkala via **phpMyAdmin → Export**.
-- Simpan folder `storage/app/public/media` (gambar hasil upload) di backup Anda.
+1. Di lokal: ubah kode → `cd F:\MJA\mja\frontend` → `npm run build` (output ke `backend/public/app`).
+2. Upload file backend yang berubah ke `mja/backend/` (sebaiknya seluruh kode backend terbaru kecuali `.env` dan jangan menimpa `storage/app/public/media` milik produksi kecuali memang perlu).
+3. Bersihkan `public_html/app/assets` lama, lalu upload seluruh isi `backend/public/app` terbaru ke `public_html/app` (paling aman: hapus folder `app` lama lalu upload ulang).
+4. Jika `backend/public/index.php`, `.htaccess`, `favicon.ico`, atau `robots.txt` berubah: salin ke `public_html/`, lalu **terapkan lagi perubahan path** di `public_html/index.php` (langkah 5).
+5. Jika ada migrasi baru: buat `_run.php`, jalankan `migrate --force` (jangan `db:seed`), lalu hapus `_run.php`.
+6. Jalankan `optimize:clear` (+ cache ulang bila dipakai) lewat runner, lalu hapus runner.
+7. Hard refresh browser (Ctrl+F5) agar JS/CSS hash baru termuat.
+8. Jika konten lokal berubah dan ingin disamakan: export SQL lokal → import ke phpMyAdmin Hostinger (langkah 6.2).
 
 ---
 
-## 17. Troubleshooting
+## 15. Backup
+
+- hPanel → **Files → Backups** (aktifkan backup otomatis).
+- Export database berkala via **phpMyAdmin → Export**. Database menyimpan seluruh konten CMS, pengaturan, akun admin, dan **laporan Speak Up** (`speak_up_reports`).
+- Backup juga `mja/backend/storage/app/public/media/` — berisi gambar hasil upload dan **lampiran pengaduan Speak Up** di `media/speak-up/`, serta video hero.
+- Simpan salinan `mja/backend/.env` di tempat aman (jangan publik).
+
+---
+
+## 16. Troubleshooting
 
 | Gejala | Penyebab & solusi |
 |---|---|
-| **500 / "Whoops"** | Cek `mja-app/storage/logs/laravel.log`. Umumnya `.env` salah (DB), `APP_KEY` kosong, atau permission `storage` belum 775. |
-| **Gambar tidak muncul** | `storage:link` belum dibuat, permission salah, atau `APP_URL` keliru. |
-| **CSS/JS blank / mixed content** | Pastikan `public/app` terupload utuh dan situs diakses via **https**. |
-| **404 saat refresh `/app/...`** | Mod rewrite belum aktif / `.htaccess` tidak terbaca. Pastikan `AllowOverride All` dan file `.htaccess` ada di document root. |
-| **Halaman putih di `/app`** | Build frontend belum diupload atau `index.html` tidak ada di `public/app`. |
-| **`/api/site` error 500** | MySQL mati atau kredensial DB salah. |
-| **Composer out of memory** | `COMPOSER_MEMORY_LIMIT=-1 composer install ...`. |
-| **Tidak bisa upload gambar besar** | Naikkan `upload_max_filesize` & `post_max_size` di PHP Configuration. |
-| **`[vite] http proxy error`** | Hanya muncul di **dev lokal** (backend belum jalan), tidak muncul di produksi. |
+| **500 / halaman error** | Cek `mja/backend/storage/logs/laravel.log`. Umumnya `.env` salah (DB/APP_KEY), permission `storage` belum writable, atau cache lama → jalankan `optimize:clear` via runner. |
+| **Gambar `/storage/...` 404/403** | Pastikan file ada di `mja/backend/storage/app/public/media/`. Pastikan **tidak ada** folder/symlink `public_html/storage` yang menghalangi route Laravel — hapus jika ada. Jangan jalankan `storage:link`. |
+| **Halaman putih / CSS-JS tidak termuat** | `public_html/app/index.html` atau `public_html/app/assets/` belum terupload / build lama. Upload ulang seluruh `backend/public/app` ke `public_html/app`, hard refresh. |
+| **404 saat refresh `/speak-up` atau `/admin/...`** | `public_html/.htaccess` tidak terupload (file tersembunyi) atau mod_rewrite mati. Pastikan `.htaccess` Laravel ada di `public_html`. |
+| **Halaman Speak Up masih versi lama / link footer belum ada** | Build SPA di `public_html/app` belum diganti. Upload build terbaru dan hard refresh. |
+| **Section landing hilang / urutan tidak berubah** | Cek menu **Kelola Section** (status tampil & urutan). Pastikan migrasi `page_sections` sudah dijalankan (`migrate --force`) dan build SPA terbaru sudah terupload ke `public_html/app`. |
+| **API `/api/site` error 500** | Kredensial DB di `.env` salah, MySQL belum siap, atau database belum diimpor/migrasi. |
+| **Admin login gagal / error 500** | `APP_KEY` kosong/berubah, database belum berisi tabel `users`, atau cache config lama → `optimize:clear`. Setelah ganti `APP_KEY`, login ulang. |
+| **Laporan Speak Up tidak muncul di admin** | Cek tabel `speak_up_reports` sudah dibuat (`migrate --force`), lalu cek `storage/logs/laravel.log`. Pastikan request `POST /api/speak-up` tidak kena 429 (batas 10 kiriman/menit per IP). |
+| **Submit Speak Up gagal / lampiran ditolak** | Ukuran lampiran maksimal 5 MB dengan format PDF/JPG/PNG/DOC/DOCX. Naikkan `upload_max_filesize` & `post_max_size` di PHP Configuration; pastikan `storage/app/public` writable. |
+| **Tidak bisa upload gambar/video di CMS** | Naikkan `upload_max_filesize` & `post_max_size` (video hingga 50 MB), dan pastikan permission `storage/app/public/media` writable. |
+| **Error 429 saat kirim pengaduan** | Rate limit `POST /api/speak-up` = 10 kiriman/menit per IP. Tunggu 1 menit lalu coba lagi. |
+| **Composer tidak ada / vendor error** | Upload folder `vendor/` dari lokal (±64 MB); server tidak membutuhkan Composer. Pastikan diekstrak utuh. |
+| **`[vite] http proxy error`** | Hanya muncul di dev lokal saat Laravel belum jalan; tidak terjadi di produksi. |
+| **File Manager gagal upload zip besar** | Upload lewat FTP (FileZilla) atau pecah zip (`vendor` terpisah). Pastikan semua folder terekstrak ke path yang benar. |
+| **Perubahan `.env` tidak berpengaruh** | Jalankan `optimize:clear` lalu `config:cache` ulang via runner. |
 
 ---
 
-## 18. Checklist go-live ✅
+## 17. Checklist go-live ✅
 
-- [ ] `npm run build` selesai → `backend/public/app` terisi
-- [ ] Isi `backend/` + `storage/app/public/media` + `vendor/` terupload
-- [ ] Database MySQL dibuat & user di-assign
-- [ ] `.env` produksi benar (`APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, DB, `APP_URL`)
-- [ ] `composer install --no-dev` (atau vendor diupload)
-- [ ] `php artisan migrate --force` + `php artisan db:seed --force`
-- [ ] `php artisan storage:link`
-- [ ] Permission `storage` & `bootstrap/cache` = 775
-- [ ] `config:cache` / `route:cache` / `view:cache`
+- [ ] `npm run build` terbaru selesai → `backend/public/app/index.html` + `assets/` ada
+- [ ] Zip `backend` (termasuk `vendor`, `storage/app/public/media`; **tanpa** `public/storage` & `.env`) terupload ke `mja/backend`
+- [ ] Isi `backend/public` (`index.php`, `.htaccess`, `favicon.ico`, `robots.txt`, `app/`) terupload ke `public_html`; tidak ada `public_html/storage`
+- [ ] `public_html/index.php` sudah diarahkan ke `../mja/backend/vendor/autoload.php` dan `../mja/backend/bootstrap/app.php`
+- [ ] Database dibuat + user di-assign; **impor SQL lokal** (disarankan) atau siap seed baru
+- [ ] `mja/backend/.env` produksi lengkap: `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `APP_URL=https://...`, DB, `FILESYSTEM_DISK=public`, `LOG_LEVEL=error`
+- [ ] Permission `storage` & `bootstrap/cache` writable (folder 755/775)
+- [ ] Runner `_run.php` menjalankan `migrate --force` (dan `db:seed --force` hanya jika instalasi baru) lalu **dihapus**
+- [ ] `optimize:clear` + (opsional) `config:cache` / `route:cache` / `view:cache` sudah dijalankan, lalu runner dihapus
+- [ ] PHP 8.2+, ekstensi lengkap, `upload_max_filesize`/`post_max_size` 64M
 - [ ] SSL aktif + Force HTTPS
-- [ ] **Ganti password admin default** (`admin@mja.local`)
-- [ ] Uji: halaman publik, galeri, WhatsApp, peta, login admin, upload gambar
-- [ ] Ganti logo/favicon lewat **Pengaturan Situs** bila perlu
-- [ ] Backup otomatis aktif
-
----
-
-## 19. Situs langsung di root domain
-
-SPA sudah disajikan langsung di `https://domainanda.com` oleh `backend/routes/web.php` (tanpa `/app`). Aset hasil build tetap berada di `backend/public/app/assets` dan dirujuk sebagai `/app/assets/...`, sedangkan semua halaman (`/`, `/admin/login`, dll.) dilayani dari root oleh catch-all SPA dengan pengecualian `/api`, `/storage`, dan `/up`.
+- [ ] **Ganti password admin default** (`admin@mja.local` / `admin12345` jika hasil seed)
+- [ ] Uji: landing, hero, `/storage/media/...`, `/speak-up`, popup pengaduan + kirim + cek admin Laporan Speak Up, upload media, halaman admin refresh
+- [ ] Uji **Kelola Section** (toggle & urutan) dan pastikan halaman publik berubah sesuai
+- [ ] Pengaturan Situs → Section Speak Up sudah muncul & bisa diedit
+- [ ] Backup otomatis aktif + simpan backup DB, media, `.env`
+- [ ] Tidak ada file sementara (`_run.php`) tersisa di `public_html`

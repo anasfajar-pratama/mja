@@ -8,6 +8,7 @@ use App\Models\GalleryImage;
 use App\Models\HeroSlide;
 use App\Models\Partner;
 use App\Models\Service;
+use App\Models\SpeakUpReport;
 use App\Models\Testimonial;
 
 class SummaryController extends Controller
@@ -21,6 +22,7 @@ class SummaryController extends Controller
             'partners' => Partner::count(),
             'faqs' => Faq::count(),
             'testimonials' => Testimonial::count(),
+            'speak_up_reports' => SpeakUpReport::count(),
         ]);
     }
 }

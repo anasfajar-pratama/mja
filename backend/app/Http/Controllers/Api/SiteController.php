@@ -17,9 +17,11 @@ use App\Models\Industry;
 use App\Models\InsightCard;
 use App\Models\Legality;
 use App\Models\MissionItem;
+use App\Models\PageSection;
 use App\Models\Partner;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Models\SpeakUpSection;
 use App\Models\Testimonial;
 use Illuminate\Http\Request;
 
@@ -27,6 +29,8 @@ class SiteController extends Controller
 {
     public function index()
     {
+        PageSection::ensureDefaults();
+
         return response()->json([
             'settings' => $this->settingsMap(),
             'hero_slides' => HeroSlide::where('is_active', true)->orderBy('sort')->get(),
@@ -45,6 +49,8 @@ class SiteController extends Controller
             'impact_stats' => ImpactStat::where('is_active', true)->orderBy('sort')->get(),
             'approach_items' => ApproachItem::where('is_active', true)->orderBy('sort')->get(),
             'insight_cards' => InsightCard::where('is_active', true)->orderBy('sort')->get(),
+            'speakup_sections' => SpeakUpSection::where('is_active', true)->orderBy('sort')->get(),
+            'page_sections' => PageSection::activeMap(),
             'footer_links' => [
                 'nav' => FooterLink::where('area', 'nav')->orderBy('sort')->get(),
                 'services' => FooterLink::where('area', 'services')->orderBy('sort')->get(),

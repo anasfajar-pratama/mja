@@ -218,6 +218,17 @@ return [
             ],
         ],
 
+        'speakup-sections' => [
+            'model' => \App\Models\SpeakUpSection::class,
+            'rules' => [
+                'icon' => 'nullable|string|max:255',
+                'title' => 'required|string|max:255',
+                'body' => 'nullable|string',
+                'sort' => 'nullable|integer',
+                'is_active' => 'boolean',
+            ],
+        ],
+
     ],
 
 ];
