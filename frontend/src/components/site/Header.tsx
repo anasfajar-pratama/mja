@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import type { Industry, Service, SettingMap } from '../../types'
 import { mediaUrl } from '../../lib/media'
 
@@ -34,6 +35,9 @@ export default function Header({
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<string | null>(null)
   const navRef = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+  const onHome = pathname === '/'
+  const linkHref = (href: string) => (!onHome && href.startsWith('#') ? `/${href}` : href)
 
   const closeAll = () => {
     setOpen(false)
@@ -139,7 +143,7 @@ export default function Header({
   return (
     <header className="site-header">
       <div className="container nav">
-        <a className="brand" href="#top" onClick={closeAll}>
+        <a className="brand" href={linkHref('#top')} onClick={closeAll}>
           <img src={mediaUrl(settings['brand.logo'])} alt={settings['brand.name'] || 'Logo'} />
           <span>
             {settings['brand.name']}
@@ -172,7 +176,7 @@ export default function Header({
                     <div className="mega-col" key={group.title}>
                       <div className="mega-title">{group.title}</div>
                       {group.links.map((link) => (
-                        <a key={link.label + link.href} href={link.href} onClick={closeAll}>
+                        <a key={link.label + link.href} href={linkHref(link.href)} onClick={closeAll}>
                           {link.label}
                         </a>
                       ))}
@@ -182,7 +186,7 @@ export default function Header({
               </div>
             </div>
           ))}
-          <a className="navcta" href="#kontak" onClick={closeAll}>
+          <a className="navcta" href={linkHref('#kontak')} onClick={closeAll}>
             Kontak Kami
           </a>
         </nav>

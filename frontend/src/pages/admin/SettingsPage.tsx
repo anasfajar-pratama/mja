@@ -20,10 +20,11 @@ const GROUP_LABELS: Record<string, string> = {
   testimonial: 'Section Testimoni',
   cta: 'CTA Banner',
   contact_section: 'Section Kontak & Peta',
+  speakup: 'Section Speak Up',
   footer: 'Footer',
 }
 
-const GROUP_ORDER = ['brand', 'meta', 'contact', 'solutions', 'services', 'industry', 'impact', 'approach', 'insight', 'about', 'strategic', 'legal', 'customer', 'gallery', 'testimonial', 'faq', 'cta', 'contact_section', 'footer']
+const GROUP_ORDER = ['brand', 'meta', 'contact', 'solutions', 'services', 'industry', 'impact', 'approach', 'insight', 'about', 'strategic', 'legal', 'customer', 'gallery', 'testimonial', 'faq', 'cta', 'contact_section', 'speakup', 'footer']
 
 const prettify = (key: string) =>
   key
@@ -105,7 +106,10 @@ export default function SettingsPage() {
             <div className="adm-grid2">
               {grouped[group].map((key) => {
                 const value = settings[key] ?? ''
-                const isLong = value.length > 70 || key.endsWith('_html') || key.endsWith('_lead') || key.endsWith('_description') || key.endsWith('_map_embed')
+                const isLong =
+                  value.length > 70 ||
+                  value.includes('\n') ||
+                  /(_html|_lead|_description|_map_embed|_body|_links|_text)$/.test(key)
                 return (
                   <div className="adm-field" key={key} style={isLong ? { gridColumn: 'span 2' } : undefined}>
                     <label>{prettify(key.split('.').slice(1).join('.'))}</label>

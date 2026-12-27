@@ -274,6 +274,25 @@ export const RESOURCES: ResourceDef[] = [
       activeField,
     ],
   },
+  {
+    slug: 'speakup-sections',
+    label: 'Panduan Speak Up',
+    singular: 'Panduan',
+    titleField: 'title',
+    fields: [
+      iconField,
+      { name: 'title', label: 'Judul', type: 'text', span: 2 },
+      {
+        name: 'body',
+        label: 'Isi',
+        type: 'textarea',
+        span: 3,
+        help: 'Pisahkan paragraf dengan baris kosong. Awali baris dengan "- " untuk membuat daftar poin.',
+      },
+      sortField,
+      activeField,
+    ],
+  },
 ]
 
 export const findResource = (slug: string) => RESOURCES.find((r) => r.slug === slug)

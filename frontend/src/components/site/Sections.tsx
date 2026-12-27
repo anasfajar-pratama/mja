@@ -1,3 +1,4 @@
+import { Link, useLocation } from 'react-router-dom'
 import type {
   ApproachItem,
   CompanyValue,
@@ -470,6 +471,13 @@ export function SiteFooter({
   settings: SettingMap
   footerLinks: { nav: FooterLink[]; services: FooterLink[] }
 }) {
+  const { pathname } = useLocation()
+  const onHome = pathname === '/'
+  const resolveHref = (href?: string | null) => {
+    if (!href) return '#'
+    return !onHome && href.startsWith('#') ? `/${href}` : href
+  }
+
   return (
     <footer>
       <div className="container">
@@ -485,7 +493,7 @@ export function SiteFooter({
             <ul>
               {footerLinks.nav.map((l) => (
                 <li key={l.id}>
-                  <a href={l.href || '#'}>{l.label}</a>
+                  <a href={resolveHref(l.href)}>{l.label}</a>
                 </li>
               ))}
             </ul>
@@ -495,7 +503,7 @@ export function SiteFooter({
             <ul>
               {footerLinks.services.map((l) => (
                 <li key={l.id}>
-                  <a href={l.href || '#'}>{l.label}</a>
+                  <a href={resolveHref(l.href)}>{l.label}</a>
                 </li>
               ))}
             </ul>
@@ -517,7 +525,12 @@ export function SiteFooter({
           </div>
         </div>
         <div className="foot-bottom">
-          <span>{settings['footer.copyright']}</span>
+          <span className="foot-bottom-left">
+            <span>{settings['footer.copyright']}</span>
+            <Link className="foot-speakup" to="/speak-up">
+              🛡️ Speak Up
+            </Link>
+          </span>
           <span>{settings['footer.tagline']}</span>
         </div>
       </div>

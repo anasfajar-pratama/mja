@@ -39,6 +39,12 @@ export default function Dashboard() {
                 {r.label}
               </Link>
             ))}
+            <Link className="adm-btn ghost sm" to="/admin/speak-up-reports">
+              Laporan Speak Up
+            </Link>
+            <Link className="adm-btn ghost sm" to="/admin/sections">
+              Kelola Section
+            </Link>
             <Link className="adm-btn dark sm" to="/admin/settings">
               Pengaturan Situs
             </Link>

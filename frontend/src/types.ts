@@ -177,6 +177,36 @@ export interface InsightCard {
   is_active: boolean
 }
 
+export interface SpeakUpSection {
+  id: number
+  icon: string | null
+  title: string
+  body: string | null
+  sort: number
+  is_active: boolean
+}
+
+export interface SpeakUpReport {
+  id: number
+  reference: string
+  confidentiality: 'rahasia' | 'anonim'
+  reporter_name: string | null
+  reporter_relation: string
+  reporter_company: string | null
+  reporter_email: string | null
+  reporter_phone: string | null
+  category: string
+  incident_date: string | null
+  incident_location: string | null
+  involved_parties: string | null
+  description: string
+  attachment_path: string | null
+  status: 'baru' | 'diproses' | 'selesai'
+  admin_note: string | null
+  created_at: string
+  updated_at: string
+}
+
 export interface SiteData {
   settings: SettingMap
   hero_slides: HeroSlide[]
@@ -195,5 +225,7 @@ export interface SiteData {
   impact_stats: ImpactStat[]
   approach_items: ApproachItem[]
   insight_cards: InsightCard[]
+  speakup_sections: SpeakUpSection[]
+  page_sections: Record<string, string[]>
   footer_links: { nav: FooterLink[]; services: FooterLink[] }
 }

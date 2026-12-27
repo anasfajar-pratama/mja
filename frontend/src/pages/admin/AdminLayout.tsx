@@ -36,7 +36,10 @@ export default function AdminLayout() {
               {r.label}
             </NavLink>
           ))}
+          <div className="adm-nav-group">Laporan</div>
+          <NavLink to="/admin/speak-up-reports">Laporan Speak Up</NavLink>
           <div className="adm-nav-group">Pengaturan</div>
+          <NavLink to="/admin/sections">Kelola Section</NavLink>
           <NavLink to="/admin/settings">Pengaturan Situs</NavLink>
         </nav>
         <div style={{ padding: '14px 12px 0', marginTop: 16, borderTop: '1px solid rgba(255,255,255,.1)', display: 'grid', gap: 8 }}>
