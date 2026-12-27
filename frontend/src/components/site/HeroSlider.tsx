@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { HeroSlide } from '../../types'
-import { mediaUrl } from '../../lib/media'
+import { mediaUrl, youTubeEmbedUrl } from '../../lib/media'
 import Icon from '../common/Icon'
 
 function Blueprint() {
@@ -27,16 +27,26 @@ export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   if (slides.length === 0) return null
   const active = ((index % slides.length) + slides.length) % slides.length
   const go = (step: number) => setIndex((prev) => (((prev + step) % slides.length) + slides.length) % slides.length)
+  const isVideoSlide = slides[active]?.variant === 'video'
 
   return (
-    <section className="hero" aria-label="Sorotan utama">
+    <section className={`hero${isVideoSlide ? ' hero--video' : ''}`} aria-label="Sorotan utama">
       <div className="hero-slides">
         {slides.map((slide, idx) => (
           <div key={slide.id} className={`hero-slide ${slide.variant}${idx === active ? ' active' : ''}`}>
             {slide.variant === 'video' ? (
               <>
                 <div className="hero-video-bg" aria-hidden="true">
-                  {slide.video_path ? (
+                  {youTubeEmbedUrl(slide.video_path) ? (
+                    <iframe
+                      className="hero-video-el hero-video-iframe"
+                      src={youTubeEmbedUrl(slide.video_path)}
+                      title="Video latar hero"
+                      allow="autoplay; encrypted-media"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      tabIndex={-1}
+                    />
+                  ) : slide.video_path ? (
                     <video
                       className="hero-video-el"
                       autoPlay

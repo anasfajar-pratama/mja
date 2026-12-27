@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api/client'
-import { mediaUrl } from '../../lib/media'
+import { mediaUrl, youTubeEmbedUrl } from '../../lib/media'
 import { findResource, type FieldDef, type ResourceDef } from '../../admin/resources'
 
 type EditorValue = string | number | boolean
@@ -90,7 +90,7 @@ function Field({
         <label>{field.label}</label>
         <div className="adm-image-field">
           {value ? <img src={mediaUrl(String(value))} alt="" /> : <div style={{ width: 120, height: 84, borderRadius: 10, border: '1px dashed var(--adm-line)' }} />}
-          <div style={{ flex: 1 }}>
+          <div className="adm-image-inputs">
             <input
               type="file"
               accept="image/*"
@@ -120,17 +120,25 @@ function Field({
   if (type === 'video') {
     const src = String(value ?? '')
     const preview = src ? mediaUrl(src) : ''
+    const ytEmbed = youTubeEmbedUrl(src)
 
     return (
       <div className="adm-field">
         <label>{field.label}</label>
         <div className="adm-image-field">
-          {preview ? (
+          {ytEmbed ? (
+            <iframe
+              className="adm-video-preview adm-video-iframe"
+              src={ytEmbed}
+              title="Preview video YouTube"
+              allow="autoplay; encrypted-media"
+            />
+          ) : preview ? (
             <video className="adm-video-preview" src={preview} muted loop playsInline controls />
           ) : (
             <div className="adm-video-empty" />
           )}
-          <div style={{ flex: 1 }}>
+          <div className="adm-image-inputs">
             <input
               type="file"
               accept="video/mp4,video/webm,video/quicktime"
@@ -146,7 +154,7 @@ function Field({
             <input
               type="text"
               style={{ marginTop: 8 }}
-              placeholder="atau tempel URL/path video, mis. media/hero.mp4"
+              placeholder="atau tempel URL/path video, mis. media/hero.mp4 atau URL YouTube"
               value={src}
               onChange={(e) => onChange(e.target.value)}
             />
@@ -280,7 +288,7 @@ export default function ResourceForm({
           <div className="adm-form">
             <div className="adm-grid2">
               {resource.fields.map((field) => (
-                <div key={field.name} style={field.span && field.span > 1 ? { gridColumn: `span ${field.span}` } : undefined}>
+                <div key={field.name} style={field.span && field.span > 1 ? { gridColumn: '1 / -1' } : undefined}>
                   <Field
                     field={field}
                     value={editor[field.name]}

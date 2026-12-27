@@ -111,7 +111,7 @@ export default function SettingsPage() {
                   value.includes('\n') ||
                   /(_html|_lead|_description|_map_embed|_body|_links|_text)$/.test(key)
                 return (
-                  <div className="adm-field" key={key} style={isLong ? { gridColumn: 'span 2' } : undefined}>
+                  <div className="adm-field" key={key} style={isLong ? { gridColumn: '1 / -1' } : undefined}>
                     <label>{prettify(key.split('.').slice(1).join('.'))}</label>
                     {isLong ? (
                       <textarea value={value} onChange={(e) => setSettings((s) => ({ ...s, [key]: e.target.value }))} />

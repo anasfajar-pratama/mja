@@ -62,7 +62,7 @@ Supaya tidak ada file atau migrasi yang tertinggal saat upload:
 - Halaman **Speak Up** (`/speak-up`) — konten ala ISS dengan skin MJA: hero, Kode Etik, Kebijakan Speak Up, Sistem Speak Up, Panduan & Proses, CTA.
 - **Popup form "Sampaikan pengaduan"** — data pengadu (mode rahasia/anonim), detail pengaduan, lampiran bukti (maks. 5 MB), pernyataan, dan nomor referensi.
 - Link **🛡️ Speak Up** di baris bawah footer (sejajar hak cipta).
-- Section selaras ISS: **Industri**, **Dampak (Statistik)**, **Pendekatan Kami**, **Wawasan**, dan varian hero **video** (`video_path`).
+- Section selaras ISS: **Industri**, **Dampak (Statistik)**, **Pendekatan Kami**, **Wawasan**, dan varian hero **video** (`video_path`) yang mendukung upload/URL file video **maupun URL YouTube** (youtube.com/watch?v=..., youtu.be/..., shorts/embed) sebagai latar iframe autoplay-mute-loop dengan card teks di bagian bawah ala ISS.
 
 **Backend / database**
 
@@ -88,7 +88,7 @@ Supaya tidak ada file atau migrasi yang tertinggal saat upload:
 
 **Build frontend terbaru**
 
-- `backend/public/app/index.html`, `assets/index-9AJENort.css`, `assets/index-jWtkkhSP.js` (nama hash berubah setiap `npm run build`; selalu upload seluruh folder `app`).
+- `backend/public/app/index.html`, `assets/index-DWCMEWl9.css`, `assets/index-cEfzfLya.js` (nama hash berubah setiap `npm run build`; selalu upload seluruh folder `app`).
 
 ---
 

@@ -60,7 +60,7 @@ export const RESOURCES: ResourceDef[] = [
       { name: 'btn_secondary_href', label: 'Tombol kedua — link', type: 'text' },
       { name: 'image_path', label: 'Gambar utama / poster video', type: 'image' },
       { name: 'image_mini', label: 'Gambar mini (varian gelap)', type: 'image' },
-      { name: 'video_path', label: 'Video background (varian video)', type: 'video', span: 2, help: 'Upload MP4/WebM/MOV (maks 50 MB) atau tempel URL/path video. Jika kosong, gambar poster dipakai sebagai latar.' },
+      { name: 'video_path', label: 'Video background (varian video)', type: 'video', span: 2, help: 'Upload MP4/WebM/MOV (maks 50 MB), tempel URL video langsung, atau URL YouTube (youtube.com/watch?v=... / youtu.be/...). Jika kosong, gambar poster dipakai sebagai latar.' },
       { name: 'badge_title', label: 'Badge — judul', type: 'text' },
       { name: 'badge_text', label: 'Badge — keterangan', type: 'text' },
       { name: 'stats', label: 'Statistik (varian gelap)', type: 'json', help: 'Array JSON: [{"value":"2018","label":"Tahun berdiri"}]', span: 3 },
