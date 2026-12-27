@@ -1,9 +1,13 @@
 import type {
+  ApproachItem,
   CompanyValue,
   ContactLine,
   Faq as FaqType,
   Feature,
   FooterLink,
+  ImpactStat,
+  Industry,
+  InsightCard,
   Legality,
   MissionItem,
   Partner,
@@ -12,6 +16,173 @@ import type {
 } from '../../types'
 import { mediaUrl } from '../../lib/media'
 import Icon from '../common/Icon'
+
+export function Solutions({ settings }: { settings: SettingMap }) {
+  const cards = [
+    {
+      key: 'services',
+      image: settings['solutions.services_image'],
+      title: settings['solutions.services_title'],
+      text: settings['solutions.services_text'],
+      ctaLabel: settings['solutions.services_cta_label'],
+      ctaHref: settings['solutions.services_cta_href'] || '#layanan',
+    },
+    {
+      key: 'industries',
+      image: settings['solutions.industries_image'],
+      title: settings['solutions.industries_title'],
+      text: settings['solutions.industries_text'],
+      ctaLabel: settings['solutions.industries_cta_label'],
+      ctaHref: settings['solutions.industries_cta_href'] || '#industri',
+    },
+  ]
+
+  return (
+    <section id="solusi" className="section light-pure">
+      <div className="container">
+        <div className="sec-head">
+          <div className="eyebrow">{settings['solutions.eyebrow']}</div>
+          <h2>{settings['solutions.title']}</h2>
+          <p className="lead">{settings['solutions.lead']}</p>
+        </div>
+        <div className="sol-grid">
+          {cards.map((card) => (
+            <article className="sol-card" key={card.key}>
+              <div className="sol-media">
+                <img loading="lazy" src={mediaUrl(card.image)} alt={card.title || ''} />
+              </div>
+              <div className="sol-body">
+                <h3>{card.title}</h3>
+                <p>{card.text}</p>
+                {card.ctaLabel && (
+                  <a className="sol-link" href={card.ctaHref}>
+                    {card.ctaLabel} <Icon name="i-arrow" />
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Industries({ settings, industries }: { settings: SettingMap; industries: Industry[] }) {
+  return (
+    <section id="industri" className="section light-pearl">
+      <div className="container">
+        <div className="sec-head center">
+          <div className="eyebrow">{settings['industry.eyebrow']}</div>
+          <h2>{settings['industry.title']}</h2>
+          <p className="lead">{settings['industry.lead']}</p>
+        </div>
+        <div className="ind-grid">
+          {industries.map((ind) => (
+            <article className="ind-card" key={ind.id}>
+              <div className="ind-ic">
+                <Icon name={ind.icon || 'i-building'} />
+              </div>
+              <h3>{ind.name}</h3>
+              <p>{ind.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function ImpactStats({ settings, stats }: { settings: SettingMap; stats: ImpactStat[] }) {
+  return (
+    <section id="dampak" className="section impact-sec">
+      <div className="container">
+        <div className="sec-head center">
+          <div className="eyebrow on-dark">{settings['impact.eyebrow']}</div>
+          <h2>{settings['impact.title']}</h2>
+          <p className="lead on-dark">{settings['impact.lead']}</p>
+        </div>
+        <div className="impact-row">
+          {stats.map((stat) => (
+            <div className="impact-item" key={stat.id}>
+              <b>{stat.value}</b>
+              <span>{stat.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Approach({ settings, items }: { settings: SettingMap; items: ApproachItem[] }) {
+  return (
+    <section id="pendekatan" className="section light-pure">
+      <div className="container">
+        <div className="sec-head">
+          <div className="eyebrow">{settings['approach.eyebrow']}</div>
+          <h2>{settings['approach.title']}</h2>
+          <p className="lead">{settings['approach.lead']}</p>
+        </div>
+        <div className="approach-grid">
+          {items.map((item) => (
+            <article className="approach-card" key={item.id}>
+              <div className="approach-media">
+                <img loading="lazy" src={mediaUrl(item.image_path)} alt={item.title} />
+                <span className="approach-ic">
+                  <Icon name={item.icon || 'i-check'} />
+                </span>
+              </div>
+              <div className="approach-body">
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        {settings['approach.cta_label'] && (
+          <div className="approach-cta">
+            <a className="btn" href={settings['approach.cta_href'] || '#tentang'}>
+              {settings['approach.cta_label']}
+            </a>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+export function Insights({ settings, cards }: { settings: SettingMap; cards: InsightCard[] }) {
+  return (
+    <section id="wawasan" className="section customer-section">
+      <div className="container">
+        <div className="sec-head">
+          <div className="eyebrow">{settings['insight.eyebrow']}</div>
+          <h2>{settings['insight.title']}</h2>
+          <p className="lead">{settings['insight.lead']}</p>
+        </div>
+        <div className="insight-grid">
+          {cards.map((card) => (
+            <article className="insight-card" key={card.id}>
+              <div className="insight-media">
+                <img loading="lazy" src={mediaUrl(card.image_path)} alt={card.title} />
+              </div>
+              <div className="insight-body">
+                <h3>{card.title}</h3>
+                <p>{card.text}</p>
+                {card.cta_label && (
+                  <a className="sol-link" href={card.cta_href || '#'}>
+                    {card.cta_label} <Icon name="i-arrow" />
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
 
 export function FeatureStrip({ features }: { features: Feature[] }) {
   return (
@@ -208,7 +379,7 @@ export function Faq({ settings, faqs }: { settings: SettingMap; faqs: FaqType[] 
 
 export function Testimonials({ settings, testimonials }: { settings: SettingMap; testimonials: Testimonial[] }) {
   return (
-    <section className="section dark-sec-alt">
+    <section id="testimoni" className="section dark-sec-alt">
       <div className="container">
         <div className="sec-head center">
           <div className="eyebrow on-dark">{settings['testimonial.eyebrow']}</div>

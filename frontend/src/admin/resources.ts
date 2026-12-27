@@ -4,6 +4,7 @@ export type FieldType =
   | 'number'
   | 'checkbox'
   | 'image'
+  | 'video'
   | 'select'
   | 'list' // array of strings, one per line
   | 'json' // array of objects, raw JSON
@@ -13,6 +14,7 @@ export interface FieldDef {
   label: string
   type: FieldType
   options?: { value: string; label: string }[]
+  optionsFrom?: string // resource slug to load select options from
   help?: string
   span?: 1 | 2 | 3
 }
@@ -30,7 +32,9 @@ export interface ResourceDef {
 export const ICON_OPTIONS = [
   'i-check', 'i-phone', 'i-mail', 'i-star', 'i-play', 'i-shield', 'i-badge',
   'i-file', 'i-clock', 'i-eye', 'i-target', 'i-users', 'i-clean', 'i-bed',
-  'i-leaf', 'i-box', 'i-car', 'i-arrow',
+  'i-leaf', 'i-box', 'i-car', 'i-arrow', 'i-building', 'i-factory', 'i-health',
+  'i-store', 'i-school', 'i-landmark', 'i-home', 'i-bank', 'i-transport',
+  'i-pest', 'i-snow', 'i-droplet', 'i-wrench',
 ].map((value) => ({ value, label: value.replace('i-', '') }))
 
 const iconField: FieldDef = { name: 'icon', label: 'Ikon', type: 'select', options: ICON_OPTIONS }
@@ -46,7 +50,7 @@ export const RESOURCES: ResourceDef[] = [
     subtitleField: 'variant',
     imageField: 'image_path',
     fields: [
-      { name: 'variant', label: 'Varian', type: 'select', options: [{ value: 'dark', label: 'Gelap' }, { value: 'light', label: 'Terang' }] },
+      { name: 'variant', label: 'Varian', type: 'select', options: [{ value: 'dark', label: 'Gelap' }, { value: 'light', label: 'Terang' }, { value: 'video', label: 'Video (ala ISS)' }] },
       { name: 'eyebrow', label: 'Eyebrow', type: 'text' },
       { name: 'title_html', label: 'Judul (HTML)', type: 'textarea', help: 'Boleh memakai <span class="hl">teks merah</span> dan <span class="hl-blue">teks biru</span>.', span: 2 },
       { name: 'lead', label: 'Deskripsi', type: 'textarea', span: 2 },
@@ -54,14 +58,15 @@ export const RESOURCES: ResourceDef[] = [
       { name: 'btn_primary_href', label: 'Tombol utama — link', type: 'text' },
       { name: 'btn_secondary_label', label: 'Tombol kedua — teks', type: 'text' },
       { name: 'btn_secondary_href', label: 'Tombol kedua — link', type: 'text' },
-      { name: 'image_path', label: 'Gambar utama', type: 'image' },
+      { name: 'image_path', label: 'Gambar utama / poster video', type: 'image' },
       { name: 'image_mini', label: 'Gambar mini (varian gelap)', type: 'image' },
+      { name: 'video_path', label: 'Video background (varian video)', type: 'video', span: 2, help: 'Upload MP4/WebM/MOV (maks 50 MB) atau tempel URL/path video. Jika kosong, gambar poster dipakai sebagai latar.' },
       { name: 'badge_title', label: 'Badge — judul', type: 'text' },
       { name: 'badge_text', label: 'Badge — keterangan', type: 'text' },
       { name: 'stats', label: 'Statistik (varian gelap)', type: 'json', help: 'Array JSON: [{"value":"2018","label":"Tahun berdiri"}]', span: 3 },
       { name: 'highlights', label: 'Highlights (varian terang)', type: 'json', help: 'Array JSON: [{"icon":"i-badge","title":"Berpengalaman","subtitle":"Sejak 2018"}]', span: 3 },
       sortField,
-      activeField,
+      { ...activeField, help: 'Jika dicentang, hero ini ikut ditayangkan di slider situs. Kosongkan untuk menyembunyikan.' },
     ],
   },
   {
@@ -117,7 +122,7 @@ export const RESOURCES: ResourceDef[] = [
     titleField: 'category',
     imageField: 'image_path',
     fields: [
-      { name: 'category', label: 'Kategori', type: 'text' },
+      { name: 'category', label: 'Kategori', type: 'select', optionsFrom: 'gallery-categories' },
       { name: 'image_path', label: 'Foto', type: 'image' },
       sortField,
       activeField,
@@ -210,6 +215,63 @@ export const RESOURCES: ResourceDef[] = [
       { name: 'label', label: 'Teks', type: 'text' },
       { name: 'href', label: 'Link', type: 'text' },
       sortField,
+    ],
+  },
+  {
+    slug: 'industries',
+    label: 'Industri',
+    singular: 'Industri',
+    titleField: 'name',
+    fields: [
+      { name: 'name', label: 'Nama industri', type: 'text' },
+      iconField,
+      { name: 'description', label: 'Deskripsi', type: 'textarea', span: 2 },
+      sortField,
+      activeField,
+    ],
+  },
+  {
+    slug: 'impact-stats',
+    label: 'Dampak (Statistik)',
+    singular: 'Statistik',
+    titleField: 'value',
+    subtitleField: 'label',
+    fields: [
+      { name: 'value', label: 'Angka', type: 'text' },
+      { name: 'label', label: 'Keterangan', type: 'text' },
+      sortField,
+      activeField,
+    ],
+  },
+  {
+    slug: 'approach-items',
+    label: 'Pendekatan Kami',
+    singular: 'Pendekatan',
+    titleField: 'title',
+    imageField: 'image_path',
+    fields: [
+      iconField,
+      { name: 'title', label: 'Judul', type: 'text' },
+      { name: 'text', label: 'Deskripsi', type: 'textarea', span: 2 },
+      { name: 'image_path', label: 'Gambar', type: 'image' },
+      sortField,
+      activeField,
+    ],
+  },
+  {
+    slug: 'insight-cards',
+    label: 'Wawasan',
+    singular: 'Kartu Wawasan',
+    titleField: 'title',
+    imageField: 'image_path',
+    fields: [
+      { name: 'title', label: 'Judul', type: 'text' },
+      { name: 'text', label: 'Deskripsi', type: 'textarea', span: 2 },
+      { name: 'image_path', label: 'Gambar', type: 'image' },
+      { name: 'cta_label', label: 'Tombol — teks', type: 'text' },
+      { name: 'cta_href', label: 'Tombol — link', type: 'text' },
+      sortField,
+      activeField,
     ],
   },
 ]

@@ -90,6 +90,10 @@ table.adm-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .adm-badge.on { background: #e6f6ec; color: #1c7a43; }
 .adm-badge.off { background: #fdeaea; color: #b3182b; }
 .adm-badge.info { background: #e8f2fd; color: #1f6fb8; }
+.adm-badge-btn { border: 0; cursor: pointer; font-family: inherit; transition: opacity .15s ease, transform .15s ease; }
+.adm-badge-btn:hover { opacity: .82; transform: translateY(-1px); }
+.adm-video-preview { width: 160px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--adm-line); background: #0b1d38; flex: 0 0 auto; }
+.adm-video-empty { width: 160px; height: 96px; border-radius: 10px; border: 1px dashed var(--adm-line); flex: 0 0 auto; }
 
 /* Forms */
 .adm-form { display: grid; gap: 16px; }

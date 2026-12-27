@@ -68,6 +68,20 @@ class ResourceController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    public function toggleActive(Request $request, string $resource, int $id)
+    {
+        $config = $this->config($resource);
+        $data = $request->validate([
+            'is_active' => 'required|boolean',
+        ]);
+        $model = $config['model'];
+
+        $item = $model::findOrFail($id);
+        $item->update(['is_active' => $data['is_active']]);
+
+        return response()->json($item);
+    }
+
     public function reorder(Request $request, string $resource)
     {
         $config = $this->config($resource);

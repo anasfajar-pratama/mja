@@ -11,7 +11,7 @@ class UploadController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'file' => 'required|image|max:5120',
+            'file' => 'required|file|mimetypes:image/jpeg,image/png,image/webp,image/gif,image/svg+xml,video/mp4,video/webm,video/quicktime|max:51200',
         ]);
 
         $path = $request->file('file')->store('media', 'public');

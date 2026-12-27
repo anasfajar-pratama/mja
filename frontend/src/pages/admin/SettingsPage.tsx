@@ -7,6 +7,11 @@ const GROUP_LABELS: Record<string, string> = {
   contact: 'Kontak Utama (WhatsApp, Telepon, Email)',
   about: 'Section Tentang Kami',
   strategic: 'Section Strategic (Visi, Misi, Nilai)',
+  solutions: 'Section Solusi Kami',
+  industry: 'Section Industri',
+  impact: 'Section Dampak Kami',
+  approach: 'Section Pendekatan Kami',
+  insight: 'Section Wawasan',
   services: 'Section Layanan',
   legal: 'Section Legalitas',
   customer: 'Section Customer',
@@ -18,7 +23,7 @@ const GROUP_LABELS: Record<string, string> = {
   footer: 'Footer',
 }
 
-const GROUP_ORDER = ['brand', 'meta', 'contact', 'about', 'strategic', 'services', 'legal', 'customer', 'gallery', 'faq', 'testimonial', 'cta', 'contact_section', 'footer']
+const GROUP_ORDER = ['brand', 'meta', 'contact', 'solutions', 'services', 'industry', 'impact', 'approach', 'insight', 'about', 'strategic', 'legal', 'customer', 'gallery', 'testimonial', 'faq', 'cta', 'contact_section', 'footer']
 
 const prettify = (key: string) =>
   key

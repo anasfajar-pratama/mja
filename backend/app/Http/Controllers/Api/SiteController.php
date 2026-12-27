@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ApproachItem;
 use App\Models\CompanyValue;
 use App\Models\ContactLine;
 use App\Models\Faq;
@@ -11,6 +12,9 @@ use App\Models\FooterLink;
 use App\Models\GalleryCategory;
 use App\Models\GalleryImage;
 use App\Models\HeroSlide;
+use App\Models\ImpactStat;
+use App\Models\Industry;
+use App\Models\InsightCard;
 use App\Models\Legality;
 use App\Models\MissionItem;
 use App\Models\Partner;
@@ -37,6 +41,10 @@ class SiteController extends Controller
             'faqs' => Faq::where('is_active', true)->orderBy('sort')->get(),
             'testimonials' => Testimonial::where('is_active', true)->orderBy('sort')->get(),
             'contact_lines' => ContactLine::where('is_active', true)->orderBy('sort')->get(),
+            'industries' => Industry::where('is_active', true)->orderBy('sort')->get(),
+            'impact_stats' => ImpactStat::where('is_active', true)->orderBy('sort')->get(),
+            'approach_items' => ApproachItem::where('is_active', true)->orderBy('sort')->get(),
+            'insight_cards' => InsightCard::where('is_active', true)->orderBy('sort')->get(),
             'footer_links' => [
                 'nav' => FooterLink::where('area', 'nav')->orderBy('sort')->get(),
                 'services' => FooterLink::where('area', 'services')->orderBy('sort')->get(),

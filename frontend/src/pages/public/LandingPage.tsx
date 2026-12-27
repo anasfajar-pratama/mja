@@ -7,13 +7,17 @@ import Gallery from '../../components/site/Gallery'
 import WhatsAppFloat from '../../components/site/WhatsAppFloat'
 import {
   About,
+  Approach,
   Contact,
   CtaBanner,
   Customers,
   Faq,
-  FeatureStrip,
+  ImpactStats,
+  Industries,
+  Insights,
   Legalities,
   SiteFooter,
+  Solutions,
   Strategic,
   Testimonials,
 } from '../../components/site/Sections'
@@ -48,18 +52,22 @@ export default function LandingPage() {
 
   return (
     <>
-      <Header settings={s} />
+      <Header settings={s} services={data.services} industries={data.industries} />
       <main id="top">
         <HeroSlider slides={data.hero_slides} />
-        <FeatureStrip features={data.features} />
-        <About settings={s} />
+        <Solutions settings={s} />
         <Services services={data.services} settings={s} whatsapp={s['contact.whatsapp_number'] || ''} />
+        <Industries settings={s} industries={data.industries} />
+        <ImpactStats settings={s} stats={data.impact_stats} />
+        <Approach settings={s} items={data.approach_items} />
+        <Insights settings={s} cards={data.insight_cards} />
+        <About settings={s} />
         <Strategic settings={s} values={data.values} missions={data.mission_items} />
         <Legalities settings={s} legalities={data.legalities} />
         <Customers settings={s} partners={data.partners} />
         <Gallery categories={data.gallery_categories} images={data.gallery_images} settings={s} />
-        <Faq settings={s} faqs={data.faqs} />
         <Testimonials settings={s} testimonials={data.testimonials} />
+        <Faq settings={s} faqs={data.faqs} />
         <CtaBanner settings={s} />
         <Contact settings={s} contactLines={data.contact_lines} />
       </main>

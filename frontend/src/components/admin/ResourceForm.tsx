@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../../api/client'
 import { mediaUrl } from '../../lib/media'
-import type { FieldDef, ResourceDef } from '../../admin/resources'
+import { findResource, type FieldDef, type ResourceDef } from '../../admin/resources'
 
 type EditorValue = string | number | boolean
 type EditorState = Record<string, EditorValue>
+type Option = { value: string; label: string }
 
 const isList = (f: FieldDef) => f.type === 'list'
 const isJson = (f: FieldDef) => f.type === 'json'
@@ -38,30 +39,41 @@ function toPayload(resource: ResourceDef, editor: EditorState): Record<string, u
 function Field({
   field,
   value,
+  options,
   onChange,
 }: {
   field: FieldDef
   value: EditorValue
+  options?: Option[]
   onChange: (v: EditorValue) => void
 }) {
   const { type } = field
 
   if (type === 'checkbox') {
     return (
-      <div className="adm-field adm-check">
-        <input id={`f-${field.name}`} type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} />
-        <label htmlFor={`f-${field.name}`}>{field.label}</label>
+      <div className="adm-field">
+        <div className="adm-check">
+          <input id={`f-${field.name}`} type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} />
+          <label htmlFor={`f-${field.name}`}>{field.label}</label>
+        </div>
+        {field.help && <div className="adm-help">{field.help}</div>}
       </div>
     )
   }
 
   if (type === 'select') {
+    const loading = Boolean(field.optionsFrom) && options === undefined
+    const list = options ?? []
+    const current = String(value ?? '')
+    const keepCurrent = current !== '' && !list.some((o) => o.value === current)
+
     return (
       <div className="adm-field">
         <label>{field.label}</label>
-        <select value={String(value ?? '')} onChange={(e) => onChange(e.target.value)}>
-          <option value="">— pilih —</option>
-          {field.options?.map((o) => (
+        <select value={current} disabled={loading} onChange={(e) => onChange(e.target.value)}>
+          <option value="">{loading ? 'Memuat…' : '— pilih —'}</option>
+          {keepCurrent && <option value={current}>{current}</option>}
+          {list.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>
@@ -96,6 +108,46 @@ function Field({
               style={{ marginTop: 8 }}
               placeholder="atau tempel path gambar, mis. media/img01.webp"
               value={String(value ?? '')}
+              onChange={(e) => onChange(e.target.value)}
+            />
+          </div>
+        </div>
+        {field.help && <div className="adm-help">{field.help}</div>}
+      </div>
+    )
+  }
+
+  if (type === 'video') {
+    const src = String(value ?? '')
+    const preview = src ? mediaUrl(src) : ''
+
+    return (
+      <div className="adm-field">
+        <label>{field.label}</label>
+        <div className="adm-image-field">
+          {preview ? (
+            <video className="adm-video-preview" src={preview} muted loop playsInline controls />
+          ) : (
+            <div className="adm-video-empty" />
+          )}
+          <div style={{ flex: 1 }}>
+            <input
+              type="file"
+              accept="video/mp4,video/webm,video/quicktime"
+              onChange={async (e) => {
+                const file = e.target.files?.[0]
+                if (!file) return
+                const fd = new FormData()
+                fd.append('file', file)
+                const { data } = await api.post<{ path: string }>('/admin/uploads', fd)
+                onChange(data.path)
+              }}
+            />
+            <input
+              type="text"
+              style={{ marginTop: 8 }}
+              placeholder="atau tempel URL/path video, mis. media/hero.mp4"
+              value={src}
               onChange={(e) => onChange(e.target.value)}
             />
           </div>
@@ -142,6 +194,50 @@ export default function ResourceForm({
   const [editor, setEditor] = useState<EditorState>(() => buildEditor(resource, record))
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [options, setOptions] = useState<Record<string, Option[]>>({})
+
+  useEffect(() => {
+    const slugs = Array.from(
+      new Set(resource.fields.map((f) => f.optionsFrom).filter((s): s is string => Boolean(s))),
+    )
+    if (slugs.length === 0) return
+
+    let active = true
+
+    const load = async () => {
+      const loaded: Record<string, Option[]> = {}
+
+      await Promise.all(
+        slugs.map(async (slug) => {
+          try {
+            const { data } = await api.get<Record<string, unknown>[]>(`/admin/${slug}`)
+            const key = findResource(slug)?.titleField ?? 'name'
+            loaded[slug] = Array.from(
+              new Set(data.map((row) => String(row[key] ?? '').trim()).filter(Boolean)),
+            ).map((v) => ({ value: v, label: v }))
+          } catch {
+            loaded[slug] = []
+          }
+        }),
+      )
+
+      if (!active) return
+
+      setOptions(() => {
+        const map: Record<string, Option[]> = {}
+        for (const f of resource.fields) {
+          if (f.optionsFrom) map[f.name] = loaded[f.optionsFrom] ?? []
+        }
+        return map
+      })
+    }
+
+    load()
+
+    return () => {
+      active = false
+    }
+  }, [resource])
 
   const set = (name: string, value: EditorValue) => setEditor((s) => ({ ...s, [name]: value }))
 
@@ -185,7 +281,12 @@ export default function ResourceForm({
             <div className="adm-grid2">
               {resource.fields.map((field) => (
                 <div key={field.name} style={field.span && field.span > 1 ? { gridColumn: `span ${field.span}` } : undefined}>
-                  <Field field={field} value={editor[field.name]} onChange={(v) => set(field.name, v)} />
+                  <Field
+                    field={field}
+                    value={editor[field.name]}
+                    options={field.optionsFrom ? options[field.name] : field.options}
+                    onChange={(v) => set(field.name, v)}
+                  />
                 </div>
               ))}
             </div>

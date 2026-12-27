@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 | SPA (built React app served by Laravel in production)
 |--------------------------------------------------------------------------
 | Build the frontend first:  cd frontend && npm run build
-| It is emitted into public/app and served here.
+| It is emitted into public/app and served at the site root.
 */
 
 $spa = function () {
@@ -17,6 +17,7 @@ $spa = function () {
     return response()->file($path);
 };
 
-Route::get('/', fn () => redirect('/app'));
-Route::get('/app', $spa);
+Route::get('/', $spa);
+Route::get('/app', fn () => redirect('/'));
 Route::get('/app/{any}', $spa)->where('any', '.*');
+Route::get('/{any}', $spa)->where('any', '(?!api(?:/|$)|storage(?:/|$)|up$).*');

@@ -55,3 +55,4 @@ Buat desain landing page profesional untuk perusahaan konstruksi **PT. Magali Ja
 Hasil akhir harus terlihat seperti website perusahaan konstruksi yang kredibel, modern, dan premium, dengan identitas visual yang selaras dengan logo PT. Magali Jaya Abadi.
 
 buat tanda panah pada section hero sehingga user bisa pilih section yang akan di tampilkan pada landing page.
+

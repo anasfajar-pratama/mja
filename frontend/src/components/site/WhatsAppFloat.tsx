@@ -25,7 +25,7 @@ export default function WhatsAppFloat({ settings, services }: { settings: Settin
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const message = `Halo PT. Magali Jaya Abadi,
-Saya ingin berkonsultasi mengenai layanan facility care:
+Saya ingin berkonsultasi mengenai layanan fasilitas:
 
 *Nama*: ${form.nama}
 *No. WhatsApp/HP*: ${form.hp}

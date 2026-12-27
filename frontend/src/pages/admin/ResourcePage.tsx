@@ -43,6 +43,16 @@ export default function ResourcePage({ resource }: { resource: ResourceDef }) {
     load()
   }
 
+  const toggleActive = async (row: Row) => {
+    const next = !row.is_active
+    try {
+      await api.patch(`/admin/${resource.slug}/${row.id}/active`, { is_active: next })
+      setItems((prev) => prev.map((it) => (it.id === row.id ? { ...it, is_active: next } : it)))
+    } catch {
+      setError('Gagal mengubah status aktif.')
+    }
+  }
+
   const openCreate = () => {
     setEditing(null)
     setFormOpen(true)
@@ -124,7 +134,14 @@ export default function ResourcePage({ resource }: { resource: ResourceDef }) {
                   <td>{row.sort}</td>
                   <td>
                     {'is_active' in row ? (
-                      <span className={`adm-badge ${row.is_active ? 'on' : 'off'}`}>{row.is_active ? 'Aktif' : 'Nonaktif'}</span>
+                      <button
+                        type="button"
+                        className={`adm-badge adm-badge-btn ${row.is_active ? 'on' : 'off'}`}
+                        title={row.is_active ? 'Klik untuk menonaktifkan' : 'Klik untuk mengaktifkan'}
+                        onClick={() => toggleActive(row)}
+                      >
+                        {row.is_active ? 'Aktif' : 'Nonaktif'}
+                      </button>
                     ) : (
                       <span className="adm-badge info">—</span>
                     )}

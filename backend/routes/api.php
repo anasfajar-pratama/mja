@@ -36,6 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/admin/uploads', [UploadController::class, 'store']);
 
     Route::patch('/admin/{resource}/reorder', [ResourceController::class, 'reorder']);
+    Route::patch('/admin/{resource}/{id}/active', [ResourceController::class, 'toggleActive']);
     Route::get('/admin/{resource}', [ResourceController::class, 'index']);
     Route::post('/admin/{resource}', [ResourceController::class, 'store']);
     Route::get('/admin/{resource}/{id}', [ResourceController::class, 'show']);

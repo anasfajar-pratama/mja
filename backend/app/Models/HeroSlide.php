@@ -10,7 +10,7 @@ class HeroSlide extends Model
         'variant', 'eyebrow', 'title_html', 'lead',
         'btn_primary_label', 'btn_primary_href',
         'btn_secondary_label', 'btn_secondary_href',
-        'image_path', 'image_mini', 'badge_title', 'badge_text', 'stats', 'highlights', 'sort', 'is_active',
+        'image_path', 'image_mini', 'video_path', 'badge_title', 'badge_text', 'stats', 'highlights', 'sort', 'is_active',
     ];
 
     protected $casts = [

@@ -15,7 +15,7 @@ export interface HeroHighlight {
 
 export interface HeroSlide {
   id: number
-  variant: 'dark' | 'light'
+  variant: 'dark' | 'light' | 'video'
   eyebrow: string | null
   title_html: string | null
   lead: string | null
@@ -25,6 +25,7 @@ export interface HeroSlide {
   btn_secondary_href: string | null
   image_path: string | null
   image_mini: string | null
+  video_path: string | null
   badge_title: string | null
   badge_text: string | null
   stats: HeroStat[] | null
@@ -138,6 +139,44 @@ export interface FooterLink {
   sort: number
 }
 
+export interface Industry {
+  id: number
+  name: string
+  description: string | null
+  icon: string | null
+  sort: number
+  is_active: boolean
+}
+
+export interface ImpactStat {
+  id: number
+  value: string
+  label: string
+  sort: number
+  is_active: boolean
+}
+
+export interface ApproachItem {
+  id: number
+  icon: string | null
+  title: string
+  text: string | null
+  image_path: string | null
+  sort: number
+  is_active: boolean
+}
+
+export interface InsightCard {
+  id: number
+  title: string
+  text: string | null
+  image_path: string | null
+  cta_label: string | null
+  cta_href: string | null
+  sort: number
+  is_active: boolean
+}
+
 export interface SiteData {
   settings: SettingMap
   hero_slides: HeroSlide[]
@@ -152,5 +191,9 @@ export interface SiteData {
   faqs: Faq[]
   testimonials: Testimonial[]
   contact_lines: ContactLine[]
+  industries: Industry[]
+  impact_stats: ImpactStat[]
+  approach_items: ApproachItem[]
+  insight_cards: InsightCard[]
   footer_links: { nav: FooterLink[]; services: FooterLink[] }
 }

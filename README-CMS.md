@@ -45,7 +45,7 @@ Buka **http://localhost:5173** untuk situs publik dan **http://localhost:5173/ad
 cd frontend
 npm run build     # output ke backend/public/app
 ```
-Lalu akses situs lewat **http://localhost:8000/app** (route Laravel menyajikan SPA). API di `/api`, gambar di `/storage`.
+Lalu akses situs lewat **http://localhost:8000/** (route Laravel menyajikan SPA di root domain; `/app` diarahkan ke `/`). API di `/api`, gambar di `/storage`.
 
 Untuk server produksi: set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` yang benar, jalankan `php artisan config:cache route:cache`, dan pastikan `php artisan storage:link` sudah dibuat.
 

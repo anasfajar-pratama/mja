@@ -17,7 +17,7 @@ return [
         'hero-slides' => [
             'model' => \App\Models\HeroSlide::class,
             'rules' => [
-                'variant' => 'nullable|in:dark,light',
+                'variant' => 'nullable|in:dark,light,video',
                 'eyebrow' => 'nullable|string|max:255',
                 'title_html' => 'nullable|string',
                 'lead' => 'nullable|string',
@@ -27,6 +27,7 @@ return [
                 'btn_secondary_href' => 'nullable|string|max:255',
                 'image_path' => 'nullable|string|max:255',
                 'image_mini' => 'nullable|string|max:255',
+                'video_path' => 'nullable|string|max:2048',
                 'badge_title' => 'nullable|string|max:255',
                 'badge_text' => 'nullable|string|max:255',
                 'stats' => 'nullable|array',
@@ -168,6 +169,52 @@ return [
                 'label' => 'required|string|max:255',
                 'href' => 'nullable|string|max:255',
                 'sort' => 'nullable|integer',
+            ],
+        ],
+
+        'industries' => [
+            'model' => \App\Models\Industry::class,
+            'rules' => [
+                'name' => 'required|string|max:255',
+                'description' => 'nullable|string',
+                'icon' => 'nullable|string|max:255',
+                'sort' => 'nullable|integer',
+                'is_active' => 'boolean',
+            ],
+        ],
+
+        'impact-stats' => [
+            'model' => \App\Models\ImpactStat::class,
+            'rules' => [
+                'value' => 'required|string|max:50',
+                'label' => 'required|string|max:255',
+                'sort' => 'nullable|integer',
+                'is_active' => 'boolean',
+            ],
+        ],
+
+        'approach-items' => [
+            'model' => \App\Models\ApproachItem::class,
+            'rules' => [
+                'icon' => 'nullable|string|max:255',
+                'title' => 'required|string|max:255',
+                'text' => 'nullable|string',
+                'image_path' => 'nullable|string|max:255',
+                'sort' => 'nullable|integer',
+                'is_active' => 'boolean',
+            ],
+        ],
+
+        'insight-cards' => [
+            'model' => \App\Models\InsightCard::class,
+            'rules' => [
+                'title' => 'required|string|max:255',
+                'text' => 'nullable|string',
+                'image_path' => 'nullable|string|max:255',
+                'cta_label' => 'nullable|string|max:255',
+                'cta_href' => 'nullable|string|max:255',
+                'sort' => 'nullable|integer',
+                'is_active' => 'boolean',
             ],
         ],
 

@@ -33,98 +33,144 @@ export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       <div className="hero-slides">
         {slides.map((slide, idx) => (
           <div key={slide.id} className={`hero-slide ${slide.variant}${idx === active ? ' active' : ''}`}>
-            {slide.variant === 'dark' && (
-              <div className="hero-deco" aria-hidden="true">
-                <span className="deco-chevron deco-tl" />
-                <span className="deco-chevron deco-br" />
-                <span className="deco-grid" />
-                <span className="deco-beam" />
-                <span className="deco-dots" />
-              </div>
-            )}
-
-            {slide.variant === 'light' && (
-              <div className="hero-deco" aria-hidden="true">
-                <span className="deco-chevron deco-tl" />
-                <span className="deco-chevron deco-br" />
-                <Blueprint />
-              </div>
-            )}
-
-            <div className="container hero-grid">
-              <div>
-                {slide.eyebrow && (
-                  <div className={`eyebrow${slide.variant === 'dark' ? ' on-dark' : ''}`}>{slide.eyebrow}</div>
-                )}
-                {slide.title_html && <h1 dangerouslySetInnerHTML={{ __html: slide.title_html }} />}
-                {slide.lead && (
-                  <p className={`lead${slide.variant === 'dark' ? ' on-dark' : ''}`}>{slide.lead}</p>
-                )}
-
-                <div className="hero-actions">
-                  {slide.btn_primary_label && (
-                    <a className="btn" href={slide.btn_primary_href || '#'}>
-                      {slide.btn_primary_label}
-                    </a>
+            {slide.variant === 'video' ? (
+              <>
+                <div className="hero-video-bg" aria-hidden="true">
+                  {slide.video_path ? (
+                    <video
+                      className="hero-video-el"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      poster={mediaUrl(slide.image_path)}
+                      src={mediaUrl(slide.video_path)}
+                    />
+                  ) : (
+                    slide.image_path && <img className="hero-video-el" src={mediaUrl(slide.image_path)} alt="" />
                   )}
-                  {slide.btn_secondary_label &&
-                    (slide.variant === 'dark' ? (
-                      <a className="phone" href={slide.btn_secondary_href || '#'}>
-                        <Icon name="i-phone" /> {slide.btn_secondary_label}
-                      </a>
-                    ) : (
-                      <a className="btn outline-navy" href={slide.btn_secondary_href || '#'}>
-                        {slide.btn_secondary_label}
-                      </a>
-                    ))}
+                  <span className="hero-video-shade" />
                 </div>
 
-                {slide.variant === 'dark' && !!slide.stats?.length && (
-                  <div className="hero-stats">
-                    {slide.stats.map((stat, k) => (
-                      <div className="hstat" key={k}>
-                        <b>{stat.value}</b>
-                        <span>{stat.label}</span>
+                <div className="container hero-video-inner">
+                  <div className="hero-video-panel">
+                    {slide.eyebrow && <div className="eyebrow on-dark">{slide.eyebrow}</div>}
+                    {slide.title_html && <h1 dangerouslySetInnerHTML={{ __html: slide.title_html }} />}
+                    {slide.lead && <p className="lead on-dark">{slide.lead}</p>}
+                    {(slide.btn_primary_label || slide.btn_secondary_label) && (
+                      <div className="hero-actions hero-video-actions">
+                        {slide.btn_primary_label && (
+                          <a className="btn" href={slide.btn_primary_href || '#'}>
+                            {slide.btn_primary_label}
+                          </a>
+                        )}
+                        {slide.btn_secondary_label && (
+                          <a className="btn outline-light" href={slide.btn_secondary_href || '#'}>
+                            {slide.btn_secondary_label}
+                          </a>
+                        )}
                       </div>
-                    ))}
+                    )}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                {slide.variant === 'dark' && (
+                  <div className="hero-deco" aria-hidden="true">
+                    <span className="deco-chevron deco-tl" />
+                    <span className="deco-chevron deco-br" />
+                    <span className="deco-grid" />
+                    <span className="deco-beam" />
+                    <span className="deco-dots" />
                   </div>
                 )}
 
-                {slide.variant === 'light' && !!slide.highlights?.length && (
-                  <div className="hero2-highlights">
-                    {slide.highlights.map((h, k) => (
-                      <div className="h2h" key={k}>
-                        <Icon name={h.icon || 'i-badge'} />
-                        <div>
-                          <b>{h.title}</b>
-                          <span>{h.subtitle}</span>
+                {slide.variant === 'light' && (
+                  <div className="hero-deco" aria-hidden="true">
+                    <span className="deco-chevron deco-tl" />
+                    <span className="deco-chevron deco-br" />
+                    <Blueprint />
+                  </div>
+                )}
+
+                <div className="container hero-grid">
+                  <div>
+                    {slide.eyebrow && (
+                      <div className={`eyebrow${slide.variant === 'dark' ? ' on-dark' : ''}`}>{slide.eyebrow}</div>
+                    )}
+                    {slide.title_html && <h1 dangerouslySetInnerHTML={{ __html: slide.title_html }} />}
+                    {slide.lead && (
+                      <p className={`lead${slide.variant === 'dark' ? ' on-dark' : ''}`}>{slide.lead}</p>
+                    )}
+
+                    <div className="hero-actions">
+                      {slide.btn_primary_label && (
+                        <a className="btn" href={slide.btn_primary_href || '#'}>
+                          {slide.btn_primary_label}
+                        </a>
+                      )}
+                      {slide.btn_secondary_label &&
+                        (slide.variant === 'dark' ? (
+                          <a className="phone" href={slide.btn_secondary_href || '#'}>
+                            <Icon name="i-phone" /> {slide.btn_secondary_label}
+                          </a>
+                        ) : (
+                          <a className="btn outline-navy" href={slide.btn_secondary_href || '#'}>
+                            {slide.btn_secondary_label}
+                          </a>
+                        ))}
+                    </div>
+
+                    {slide.variant === 'dark' && !!slide.stats?.length && (
+                      <div className="hero-stats">
+                        {slide.stats.map((stat, k) => (
+                          <div className="hstat" key={k}>
+                            <b>{stat.value}</b>
+                            <span>{stat.label}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {slide.variant === 'light' && !!slide.highlights?.length && (
+                      <div className="hero2-highlights">
+                        {slide.highlights.map((h, k) => (
+                          <div className="h2h" key={k}>
+                            <Icon name={h.icon || 'i-badge'} />
+                            <div>
+                              <b>{h.title}</b>
+                              <span>{h.subtitle}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {slide.variant === 'dark' ? (
+                    <div className="collage">
+                      <img className="main" src={mediaUrl(slide.image_path)} alt="" />
+                      {slide.image_mini && <img className="mini" src={mediaUrl(slide.image_mini)} alt="" />}
+                      {slide.badge_title && (
+                        <div className="play">
+                          <Icon name="i-play" />
+                          <div>
+                            <b>{slide.badge_title}</b>
+                            <span>{slide.badge_text}</span>
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {slide.variant === 'dark' ? (
-                <div className="collage">
-                  <img className="main" src={mediaUrl(slide.image_path)} alt="" />
-                  {slide.image_mini && <img className="mini" src={mediaUrl(slide.image_mini)} alt="" />}
-                  {slide.badge_title && (
-                    <div className="play">
-                      <Icon name="i-play" />
-                      <div>
-                        <b>{slide.badge_title}</b>
-                        <span>{slide.badge_text}</span>
-                      </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="hero2-media">
+                      <img src={mediaUrl(slide.image_path)} alt="" />
                     </div>
                   )}
                 </div>
-              ) : (
-                <div className="hero2-media">
-                  <img src={mediaUrl(slide.image_path)} alt="" />
-                </div>
-              )}
-            </div>
+              </>
+            )}
           </div>
         ))}
       </div>

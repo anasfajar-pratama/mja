@@ -9,7 +9,7 @@ Panduan langkah demi langkah menaikkan **MJA CMS** (Laravel + React) ke hosting 
 - **Backend:** Laravel 12 (REST API + auth Sanctum + upload).
 - **Frontend:** React (Vite) — **sudah di-build** ke `backend/public/app`, jadi **tidak butuh Node.js di server**.
 - **Database:** MySQL.
-- **Satu server, satu domain:** Laravel menyajikan API (`/api`), gambar (`/storage`), dan SPA (`/app`). Root `/` otomatis redirect ke `/app`.
+- **Satu server, satu domain:** Laravel menyajikan API (`/api`), gambar (`/storage`), dan SPA langsung di root `/`. Path lama `/app` diarahkan ke `/`.
 
 ```
 public_html  (document root)  ->  mja-app/public
@@ -237,13 +237,13 @@ Pastikan `APP_URL` memakai `https://`.
 
 | Uji | Harapan |
 |---|---|
-| `https://domainanda.com` | redirect ke `/app`, situs tampil |
-| `https://domainanda.com/app` | landing page (hero, layanan, galeri) |
+| `https://domainanda.com` | landing page tampil (hero, layanan, galeri) |
+| `https://domainanda.com/app` | redirect ke `/` |
 | `https://domainanda.com/storage/media/img01.webp` | gambar logo tampil (200) |
-| `https://domainanda.com/app/admin/login` | halaman login admin |
+| `https://domainanda.com/admin/login` | halaman login admin |
 | Login admin | bisa masuk dashboard & edit konten |
 | Tombol WhatsApp & peta | berfungsi |
-| Refresh `.../app/admin/settings` | tidak 404 (SPA catch-all) |
+| Refresh `.../admin/settings` | tidak 404 (SPA catch-all) |
 
 ---
 
@@ -299,14 +299,6 @@ Pastikan `APP_URL` memakai `https://`.
 
 ---
 
-## 19. Opsional: situs langsung di root domain
+## 19. Situs langsung di root domain
 
-Saat ini `https://domainanda.com` redirect ke `https://domainanda.com/app`.
-Jika ingin SPA tampil langsung di `https://domainanda.com` (tanpa `/app`), ubah `backend/routes/web.php`:
-
-```php
-Route::get('/', fn () => response()->file(public_path('app/index.html')));
-Route::get('/{any}', fn () => response()->file(public_path('app/index.html')))
-    ->where('any', '^(?!api|storage|app).*$');
-```
-Lalu `npm run build` dan upload ulang. (Beri tahu saya bila mau diubahkan.)
+SPA sudah disajikan langsung di `https://domainanda.com` oleh `backend/routes/web.php` (tanpa `/app`). Aset hasil build tetap berada di `backend/public/app/assets` dan dirujuk sebagai `/app/assets/...`, sedangkan semua halaman (`/`, `/admin/login`, dll.) dilayani dari root oleh catch-all SPA dengan pengecualian `/api`, `/storage`, dan `/up`.

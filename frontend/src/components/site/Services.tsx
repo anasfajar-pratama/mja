@@ -9,6 +9,22 @@ function chipClass(label: string, index: number) {
   return 'chip'
 }
 
+const SERVICE_GROUP_ORDER = ['Soft Services', 'Support Services', 'Hard Services']
+
+function groupServices(services: Service[]) {
+  const groups = new Map<string, Service[]>()
+  for (const service of services) {
+    const key = service.category || 'Layanan Lainnya'
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key)!.push(service)
+  }
+  return Array.from(groups.entries()).sort((a, b) => {
+    const ai = SERVICE_GROUP_ORDER.indexOf(a[0])
+    const bi = SERVICE_GROUP_ORDER.indexOf(b[0])
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi)
+  })
+}
+
 function ServiceModal({
   service,
   whatsapp,
@@ -92,6 +108,7 @@ export default function Services({
   whatsapp: string
 }) {
   const [active, setActive] = useState<Service | null>(null)
+  const grouped = groupServices(services)
 
   return (
     <section id="layanan" className="section dark-sec">
@@ -116,47 +133,56 @@ export default function Services({
           </a>
         </div>
 
-        <div className="svc-grid">
-          {services.map((service) => (
-            <article
-              key={service.id}
-              className={`svc-card${service.is_featured ? ' featured' : ''}`}
-              tabIndex={0}
-              role="button"
-              aria-label={`Buka detail ${service.title}`}
-              onClick={() => setActive(service)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  setActive(service)
-                }
-              }}
-            >
-              <div className="svc-media">
-                <img src={mediaUrl(service.image_path)} alt={service.title} loading="lazy" />
-                {service.tag_label && (
-                  <span className="svc-tag">
-                    <Icon name={service.icon || 'i-check'} /> {service.tag_label}
-                  </span>
-                )}
-                <span className="svc-click-hint">{service.is_featured ? 'Lihat Detail ↗' : 'Detail ↗'}</span>
-              </div>
-              <div className="svc-body">
-                <h3>
-                  {service.title} <span>↗</span>
-                </h3>
-                <p>{service.summary}</p>
-                <div className="svc-chips">
-                  {(service.chips || []).map((chip, i) => (
-                    <span key={i} className={chipClass(chip, i)}>
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+        {grouped.map(([category, items]) => (
+          <div className="svc-group" key={category}>
+            <div className="svc-group-head">
+              <h3>{category}</h3>
+              <span>{items.length} layanan</span>
+            </div>
+            <div className="svc-grid">
+              {items.map((service) => (
+                <article
+                  key={service.id}
+                  id={`layanan-${service.slug}`}
+                  className={`svc-card${service.is_featured ? ' featured' : ''}`}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Buka detail ${service.title}`}
+                  onClick={() => setActive(service)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setActive(service)
+                    }
+                  }}
+                >
+                  <div className="svc-media">
+                    <img src={mediaUrl(service.image_path)} alt={service.title} loading="lazy" />
+                    {service.tag_label && (
+                      <span className="svc-tag">
+                        <Icon name={service.icon || 'i-check'} /> {service.tag_label}
+                      </span>
+                    )}
+                    <span className="svc-click-hint">{service.is_featured ? 'Lihat Detail ↗' : 'Detail ↗'}</span>
+                  </div>
+                  <div className="svc-body">
+                    <h3>
+                      {service.title} <span>↗</span>
+                    </h3>
+                    <p>{service.summary}</p>
+                    <div className="svc-chips">
+                      {(service.chips || []).map((chip, i) => (
+                        <span key={i} className={chipClass(chip, i)}>
+                          {chip}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
 
       {active && <ServiceModal service={active} whatsapp={whatsapp} onClose={() => setActive(null)} />}
