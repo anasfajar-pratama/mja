@@ -1,27 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { Industry, Service, SettingMap } from '../../types'
 import { mediaUrl } from '../../lib/media'
-
-const SERVICE_GROUP_ORDER = ['Soft Services', 'Support Services', 'Hard Services']
+import { groupServices } from '../../lib/services'
 
 type MenuLink = { label: string; href: string }
 type MenuGroup = { title: string; links: MenuLink[] }
 type MenuDef = { key: string; label: string; groups: MenuGroup[] }
-
-function groupServices(services: Service[]) {
-  const groups = new Map<string, Service[]>()
-  for (const service of services) {
-    const key = service.category || 'Layanan Lainnya'
-    if (!groups.has(key)) groups.set(key, [])
-    groups.get(key)!.push(service)
-  }
-  return Array.from(groups.entries()).sort((a, b) => {
-    const ai = SERVICE_GROUP_ORDER.indexOf(a[0])
-    const bi = SERVICE_GROUP_ORDER.indexOf(b[0])
-    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi)
-  })
-}
 
 export default function Header({
   settings,
@@ -74,9 +59,9 @@ export default function Header({
       groups: [
         ...serviceGroups.map(([group, items]) => ({
           title: group,
-          links: items.map((service) => ({ label: service.title, href: `#layanan-${service.slug}` })),
+          links: items.map((service) => ({ label: service.title, href: `/layanan/${service.slug}` })),
         })),
-        { title: 'Semua Layanan', links: [{ label: 'Lihat semua layanan', href: '#layanan' }] },
+        { title: 'Semua Layanan', links: [{ label: 'Lihat semua layanan', href: '/layanan' }] },
       ],
     },
     {
@@ -175,11 +160,19 @@ export default function Header({
                   {item.groups.map((group) => (
                     <div className="mega-col" key={group.title}>
                       <div className="mega-title">{group.title}</div>
-                      {group.links.map((link) => (
-                        <a key={link.label + link.href} href={linkHref(link.href)} onClick={closeAll}>
-                          {link.label}
-                        </a>
-                      ))}
+                      {group.links.map((link) => {
+                        const href = linkHref(link.href)
+                        const isRoute = href.startsWith('/') && !href.includes('#')
+                        return isRoute ? (
+                          <Link key={link.label + href} to={href} onClick={closeAll}>
+                            {link.label}
+                          </Link>
+                        ) : (
+                          <a key={link.label + href} href={href} onClick={closeAll}>
+                            {link.label}
+                          </a>
+                        )
+                      })}
                     </div>
                   ))}
                 </div>

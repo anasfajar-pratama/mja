@@ -59,6 +59,7 @@ Supaya tidak ada file atau migrasi yang tertinggal saat upload:
 
 **Fitur & halaman publik**
 
+- Halaman **Layanan Kami** (`/layanan` dan `/layanan/:slug`) — detail layanan lengkap dengan navigasi pilihan: sidebar sticky per kategori (desktop), dropdown pilih layanan (mobile), tombol layanan sebelumnya/berikutnya, CTA WhatsApp & kontak. Popup layanan di landing juga sudah diperbaiki (scroll di dalam modal, halaman belakang terkunci) dan punya tombol **Buka Halaman Layanan**; menu header & tombol "Lihat Semua Layanan" mengarah ke halaman ini.
 - Halaman **Speak Up** (`/speak-up`) — konten ala ISS dengan skin MJA: hero, Kode Etik, Kebijakan Speak Up, Sistem Speak Up, Panduan & Proses, CTA.
 - **Popup form "Sampaikan pengaduan"** — data pengadu (mode rahasia/anonim), detail pengaduan, lampiran bukti (maks. 5 MB), pernyataan, dan nomor referensi.
 - Link **🛡️ Speak Up** di baris bawah footer (sejajar hak cipta).
@@ -88,7 +89,7 @@ Supaya tidak ada file atau migrasi yang tertinggal saat upload:
 
 **Build frontend terbaru**
 
-- `backend/public/app/index.html`, `assets/index-DWCMEWl9.css`, `assets/index-cEfzfLya.js` (nama hash berubah setiap `npm run build`; selalu upload seluruh folder `app`).
+- `backend/public/app/index.html`, `assets/index-CU-eZzqT.css`, `assets/index-CG9uMIvt.js` (nama hash berubah setiap `npm run build`; selalu upload seluruh folder `app`).
 
 ---
 
@@ -430,6 +431,8 @@ Pastikan `APP_URL` dan `FRONTEND_URL` di `.env` memakai `https://`.
 | Sidebar admin | Ada menu baru: **Industri**, **Dampak (Statistik)**, **Pendekatan Kami**, **Wawasan**, **Panduan Speak Up**, **Laporan Speak Up**, **Kelola Section** |
 | Admin → Kelola Section | Tab **Beranda** (16 section) & **Halaman Speak Up** (6 section); toggle tampil/sembunyi dan tombol naik/turun tersimpan otomatis; perubahan langsung terlihat di halaman publik |
 | Pengaturan Situs | Ada grup **Section Speak Up** (30 key `speakup.*`) |
+| `https://domainanda.com/layanan` & `/layanan/mja-clean` | Halaman Layanan Kami tampil; navigasi sidebar/dropdown & pager berfungsi; refresh tidak 404 |
+| Popup layanan di beranda | Bisa di-scroll di dalam modal, halaman belakang tidak ikut bergulir; tombol **Buka Halaman Layanan** mengarah ke `/layanan/:slug` |
 | `https://domainanda.com/speak-up` | Halaman Speak Up tampil dengan skin MJA |
 | Footer landing & Speak Up | Link **🛡️ Speak Up** ada di baris bawah sejajar hak cipta dan bisa diklik |
 | Klik **Sampaikan pengaduan** | Popup form muncul; isi mode rahasia/anonim; kirim → tampil nomor referensi |

@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import LandingPage from './pages/public/LandingPage'
+import ServicesPage from './pages/public/ServicesPage'
 import SpeakUpPage from './pages/public/SpeakUpPage'
 import LoginPage from './pages/admin/LoginPage'
 import AdminLayout from './pages/admin/AdminLayout'
@@ -15,6 +16,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/layanan" element={<ServicesPage />} />
+      <Route path="/layanan/:slug" element={<ServicesPage />} />
       <Route path="/speak-up" element={<SpeakUpPage />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route

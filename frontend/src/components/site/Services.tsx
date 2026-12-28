@@ -1,29 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { Service, SettingMap } from '../../types'
 import { mediaUrl } from '../../lib/media'
+import { chipClass, groupServices } from '../../lib/services'
 import Icon from '../common/Icon'
-
-function chipClass(label: string, index: number) {
-  if (label.trim().startsWith('+')) return 'chip chip-blue'
-  if (index === 0) return 'chip chip-highlight'
-  return 'chip'
-}
-
-const SERVICE_GROUP_ORDER = ['Soft Services', 'Support Services', 'Hard Services']
-
-function groupServices(services: Service[]) {
-  const groups = new Map<string, Service[]>()
-  for (const service of services) {
-    const key = service.category || 'Layanan Lainnya'
-    if (!groups.has(key)) groups.set(key, [])
-    groups.get(key)!.push(service)
-  }
-  return Array.from(groups.entries()).sort((a, b) => {
-    const ai = SERVICE_GROUP_ORDER.indexOf(a[0])
-    const bi = SERVICE_GROUP_ORDER.indexOf(b[0])
-    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi)
-  })
-}
 
 function ServiceModal({
   service,
@@ -37,6 +17,18 @@ function ServiceModal({
   const waText = encodeURIComponent(
     `Halo PT. Magali Jaya Abadi,\n\nSaya tertarik dengan layanan *${service.title}*.\nMohon informasi penawaran dan jadwal survei lokasi. Terima kasih.`,
   )
+
+  useEffect(() => {
+    document.body.classList.add('modal-open')
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.classList.remove('modal-open')
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [onClose])
 
   return (
     <div className="svc-modal open" role="dialog" aria-modal="true" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -88,6 +80,9 @@ function ServiceModal({
             <a className="btn" href={`https://wa.me/${whatsapp}?text=${waText}`} target="_blank" rel="noopener noreferrer">
               <Icon name="i-phone" /> Konsultasi Layanan via WhatsApp
             </a>
+            <Link className="btn navy" to={`/layanan/${service.slug}`} onClick={onClose}>
+              <Icon name="i-arrow" /> Buka Halaman Layanan
+            </Link>
             <button className="btn ghost" style={{ color: 'var(--ink)', borderColor: 'var(--line)' }} type="button" onClick={onClose}>
               Tutup
             </button>
@@ -128,9 +123,14 @@ export default function Services({
             <h2>{settings['services.title']}</h2>
             <p className="lead on-dark">{settings['services.lead']}</p>
           </div>
-          <a className="btn" href="#kontak">
-            {settings['services.cta_label']}
-          </a>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <Link className="btn ghost" to="/layanan">
+              Lihat Semua Layanan
+            </Link>
+            <a className="btn" href="#kontak">
+              {settings['services.cta_label']}
+            </a>
+          </div>
         </div>
 
         {grouped.map(([category, items]) => (
