@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             MediaImportSeeder::class,
             SiteContentSeeder::class,
             SpeakUpSeeder::class,
+            SubServiceSeeder::class,
         ]);
     }
 }

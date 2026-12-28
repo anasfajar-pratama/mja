@@ -67,29 +67,32 @@ Supaya tidak ada file atau migrasi yang tertinggal saat upload:
 
 **Backend / database**
 
-- Tabel baru: `speak_up_reports` (laporan pengaduan), `speak_up_sections` (panduan Speak Up), `page_sections` (urutan & status tampil section), `industries`, `impact_stats`, `approach_items`, `insight_cards`, plus kolom `hero_slides.video_path`.
+- Tabel baru: `speak_up_reports` (laporan pengaduan), `speak_up_sections` (panduan Speak Up), `page_sections` (urutan & status tampil section), `sub_services` (sub layanan dinamis per layanan induk), `industries`, `impact_stats`, `approach_items`, `insight_cards`, plus kolom `hero_slides.video_path`.
 - Migrasi baru (urut):
   - `2026_12_21_000000_add_iss_aligned_sections.php`
   - `2026_12_21_000001_add_video_path_to_hero_slides.php`
   - `2026_12_22_000000_create_speak_up_tables.php`
   - `2026_12_22_000001_add_speak_up_content.php` → otomatis mengisi 30 setting `speakup.*` dan 7 panduan Speak Up **jika belum ada** (tidak menimpa data yang sudah diedit).
   - `2026_12_27_000000_create_page_sections_table.php` → membuat tabel `page_sections` + mengisi default 16 section Beranda dan 6 section Halaman Speak Up (urutan & status aktif).
-- API publik baru: `POST /api/speak-up` (throttle 10×/menit) dengan lampiran disimpan di `storage/app/public/media/speak-up/`; `GET /api/site` menyertakan `page_sections` (urutan section aktif per halaman).
-- API admin baru: `GET|PUT|DELETE /api/admin/speak-up-reports`, serta `GET /api/admin/page-sections`, `POST /api/admin/page-sections/reorder`, `PATCH /api/admin/page-sections/{id}/active`.
-- Model baru: `SpeakUpReport`, `SpeakUpSection`, `PageSection`, `Industry`, `ImpactStat`, `ApproachItem`, `InsightCard`.
-- Seeder baru: `SpeakUpSeeder` (dipanggil di `DatabaseSeeder` setelah `SiteContentSeeder`).
+  - `2026_12_28_000000_create_sub_services_table.php` → membuat tabel `sub_services`.
+  - `2026_12_28_000001_seed_default_sub_services.php` → mengisi default sub layanan dari `layanan.md` jika tabel masih kosong (MJA Clean: Housekeeping, Office Boy, Cleaning Service; Magali Hydro Water Jet: 10 sub layanan).
+- API publik baru: `POST /api/speak-up` (throttle 10×/menit) dengan lampiran disimpan di `storage/app/public/media/speak-up/`; `GET /api/site` menyertakan `page_sections` (urutan section aktif per halaman) dan `sub_services` aktif di tiap layanan.
+- API admin baru: `GET|PUT|DELETE /api/admin/speak-up-reports`, `GET /api/admin/page-sections`, `POST /api/admin/page-sections/reorder`, `PATCH /api/admin/page-sections/{id}/active`, serta resource `sub-services` (CRUD via `/api/admin/sub-services`, field `service_id` mereferensi layanan induk).
+- Model baru: `SpeakUpReport`, `SpeakUpSection`, `PageSection`, `SubService`, `Industry`, `ImpactStat`, `ApproachItem`, `InsightCard`.
+- Seeder baru: `SpeakUpSeeder`, `SubServiceSeeder` (dipanggil di `DatabaseSeeder` setelah `SiteContentSeeder`).
 
 **Admin CMS**
 
 - Menu **Laporan → Laporan Speak Up** (`/admin/speak-up-reports`): daftar laporan, detail, ubah status (Baru/Diproses/Selesai), catatan internal, hapus (beserta lampiran).
 - Menu **Pengaturan → Kelola Section** (`/admin/sections`): atur urutan (naik/turun) dan aktif/nonaktifkan section untuk **Beranda** (16 section) dan **Halaman Speak Up** (6 section); perubahan langsung tersimpan otomatis dan dipakai halaman publik.
+- Menu **Konten → Sub Layanan** (`/admin/sub-services`): tambah/ubah/hapus sub layanan secara dinamis per layanan induk, lengkap dengan pilihan layanan induk, nama, ringkasan, penjelasan lengkap, gambar (upload), urutan, dan status aktif. Sub layanan tampil di halaman `/layanan/:slug` dan popup layanan di beranda.
 - Menu **Konten → Panduan Speak Up** (`/admin/speakup-sections`).
 - Pengaturan Situs mendapat grup **Section Speak Up** (30 key `speakup.*`).
 - Dashboard menampilkan jumlah `speak_up_reports` dan shortcut ke Kelola Section.
 
 **Build frontend terbaru**
 
-- `backend/public/app/index.html`, `assets/index-CU-eZzqT.css`, `assets/index-CG9uMIvt.js` (nama hash berubah setiap `npm run build`; selalu upload seluruh folder `app`).
+- `backend/public/app/index.html`, `assets/index-B4kiBsJf.css`, `assets/index-D-apTEDC.js` (nama hash berubah setiap `npm run build`; selalu upload seluruh folder `app`).
 
 ---
 
@@ -430,6 +433,8 @@ Pastikan `APP_URL` dan `FRONTEND_URL` di `.env` memakai `https://`.
 | Login admin | Masuk dashboard; statistik termasuk **speak up reports** |
 | Sidebar admin | Ada menu baru: **Industri**, **Dampak (Statistik)**, **Pendekatan Kami**, **Wawasan**, **Panduan Speak Up**, **Laporan Speak Up**, **Kelola Section** |
 | Admin → Kelola Section | Tab **Beranda** (16 section) & **Halaman Speak Up** (6 section); toggle tampil/sembunyi dan tombol naik/turun tersimpan otomatis; perubahan langsung terlihat di halaman publik |
+| Admin → Sub Layanan | 13 sub layanan default tampil (dikelompokkan per layanan induk); tombol **+ Tambah Sub Layanan** membuka form dengan dropdown layanan induk, nama, ringkasan, penjelasan, upload gambar, urutan, aktif |
+| Halaman `/layanan/mja-clean` | Section **Sub Layanan MJA Clean** tampil (Housekeeping, Office Boy, Cleaning Service) dengan gambar & penjelasan; juga muncul di popup layanan beranda |
 | Pengaturan Situs | Ada grup **Section Speak Up** (30 key `speakup.*`) |
 | `https://domainanda.com/layanan` & `/layanan/mja-clean` | Halaman Layanan Kami tampil; navigasi sidebar/dropdown & pager berfungsi; refresh tidak 404 |
 | Popup layanan di beranda | Bisa di-scroll di dalam modal, halaman belakang tidak ikut bergulir; tombol **Buka Halaman Layanan** mengarah ke `/layanan/:slug` |
@@ -506,6 +511,7 @@ Pastikan `APP_URL` dan `FRONTEND_URL` di `.env` memakai `https://`.
 - [ ] **Ganti password admin default** (`admin@mja.local` / `admin12345` jika hasil seed)
 - [ ] Uji: landing, hero, `/storage/media/...`, `/speak-up`, popup pengaduan + kirim + cek admin Laporan Speak Up, upload media, halaman admin refresh
 - [ ] Uji **Kelola Section** (toggle & urutan) dan pastikan halaman publik berubah sesuai
+- [ ] Uji **Sub Layanan**: tambah sub layanan + upload gambar + penjelasan via admin, cek tampil di `/layanan/:slug` dan popup layanan
 - [ ] Pengaturan Situs → Section Speak Up sudah muncul & bisa diedit
 - [ ] Backup otomatis aktif + simpan backup DB, media, `.env`
 - [ ] Tidak ada file sementara (`_run.php`) tersisa di `public_html`

@@ -15,6 +15,7 @@ export interface FieldDef {
   type: FieldType
   options?: { value: string; label: string }[]
   optionsFrom?: string // resource slug to load select options from
+  optionsValue?: string // field from the source resource used as option value (defaults to titleField)
   help?: string
   span?: 1 | 2 | 3
 }
@@ -96,6 +97,23 @@ export const RESOURCES: ResourceDef[] = [
       { name: 'benefits', label: 'Keunggulan (1 per baris)', type: 'list', span: 3 },
       { name: 'sectors', label: 'Sektor (1 per baris)', type: 'list', span: 3 },
       { name: 'is_featured', label: 'Sorotan (lebar penuh)', type: 'checkbox' },
+      sortField,
+      activeField,
+    ],
+  },
+  {
+    slug: 'sub-services',
+    label: 'Sub Layanan',
+    singular: 'Sub Layanan',
+    titleField: 'title',
+    subtitleField: 'service_title',
+    imageField: 'image_path',
+    fields: [
+      { name: 'service_id', label: 'Layanan Induk', type: 'select', optionsFrom: 'services', optionsValue: 'id' },
+      { name: 'title', label: 'Nama Sub Layanan', type: 'text' },
+      { name: 'summary', label: 'Ringkasan', type: 'textarea', span: 2 },
+      { name: 'description', label: 'Penjelasan Lengkap', type: 'textarea', span: 3 },
+      { name: 'image_path', label: 'Gambar', type: 'image', span: 2 },
       sortField,
       activeField,
     ],

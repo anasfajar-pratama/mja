@@ -35,7 +35,9 @@ class SiteController extends Controller
             'settings' => $this->settingsMap(),
             'hero_slides' => HeroSlide::where('is_active', true)->orderBy('sort')->get(),
             'features' => Feature::where('is_active', true)->orderBy('sort')->get(),
-            'services' => Service::where('is_active', true)->orderBy('sort')->get(),
+            'services' => Service::with(['subServices' => function ($query) {
+                $query->where('is_active', true);
+            }])->where('is_active', true)->orderBy('sort')->get(),
             'partners' => Partner::where('is_active', true)->orderBy('sort')->get(),
             'gallery_categories' => GalleryCategory::orderBy('sort')->pluck('name'),
             'gallery_images' => GalleryImage::where('is_active', true)->orderBy('sort')->get(),
@@ -66,7 +68,9 @@ class SiteController extends Controller
     public function service(string $slug)
     {
         return response()->json(
-            Service::where('slug', $slug)->where('is_active', true)->firstOrFail()
+            Service::with(['subServices' => function ($query) {
+                $query->where('is_active', true);
+            }])->where('slug', $slug)->where('is_active', true)->firstOrFail()
         );
     }
 

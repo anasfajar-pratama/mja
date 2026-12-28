@@ -7,8 +7,8 @@
 a. MJA Clean
 
 - Housekeeping
-- Office
-- Cleaning
+- Office Boy
+- Cleaning Service
 
 b. MJA GreenScape
 

@@ -213,18 +213,15 @@ export default function ResourceForm({
     let active = true
 
     const load = async () => {
-      const loaded: Record<string, Option[]> = {}
+      const loadedRows: Record<string, Record<string, unknown>[]> = {}
 
       await Promise.all(
         slugs.map(async (slug) => {
           try {
             const { data } = await api.get<Record<string, unknown>[]>(`/admin/${slug}`)
-            const key = findResource(slug)?.titleField ?? 'name'
-            loaded[slug] = Array.from(
-              new Set(data.map((row) => String(row[key] ?? '').trim()).filter(Boolean)),
-            ).map((v) => ({ value: v, label: v }))
+            loadedRows[slug] = data
           } catch {
-            loaded[slug] = []
+            loadedRows[slug] = []
           }
         }),
       )
@@ -233,9 +230,30 @@ export default function ResourceForm({
 
       setOptions(() => {
         const map: Record<string, Option[]> = {}
+
         for (const f of resource.fields) {
-          if (f.optionsFrom) map[f.name] = loaded[f.optionsFrom] ?? []
+          if (!f.optionsFrom) continue
+
+          const sourceDef = findResource(f.optionsFrom)
+          const labelKey = sourceDef?.titleField ?? 'name'
+          const rows = loadedRows[f.optionsFrom] ?? []
+
+          if (f.optionsValue) {
+            const seen = new Map<string, string>()
+            for (const row of rows) {
+              const value = String(row[f.optionsValue] ?? '').trim()
+              if (!value || seen.has(value)) continue
+              const label = String(row[labelKey] ?? '').trim() || value
+              seen.set(value, label)
+            }
+            map[f.name] = Array.from(seen.entries()).map(([value, label]) => ({ value, label }))
+          } else {
+            map[f.name] = Array.from(
+              new Set(rows.map((row) => String(row[labelKey] ?? '').trim()).filter(Boolean)),
+            ).map((v) => ({ value: v, label: v }))
+          }
         }
+
         return map
       })
     }

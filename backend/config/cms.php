@@ -68,6 +68,20 @@ return [
             ],
         ],
 
+        'sub-services' => [
+            'model' => \App\Models\SubService::class,
+            'order' => ['service_id' => 'asc', 'sort' => 'asc', 'id' => 'asc'],
+            'rules' => [
+                'service_id' => 'required|integer|exists:services,id',
+                'title' => 'required|string|max:255',
+                'summary' => 'nullable|string',
+                'description' => 'nullable|string',
+                'image_path' => 'nullable|string|max:255',
+                'sort' => 'nullable|integer',
+                'is_active' => 'boolean',
+            ],
+        ],
+
         'partners' => [
             'model' => \App\Models\Partner::class,
             'rules' => [

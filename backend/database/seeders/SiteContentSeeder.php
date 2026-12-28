@@ -19,6 +19,7 @@ use App\Models\MissionItem;
 use App\Models\Partner;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Models\SubService;
 use App\Models\Testimonial;
 use Illuminate\Database\Seeder;
 
@@ -27,7 +28,7 @@ class SiteContentSeeder extends Seeder
     public function run(): void
     {
         foreach ([
-            Setting::class, HeroSlide::class, Feature::class, Service::class, Partner::class,
+            Setting::class, HeroSlide::class, Feature::class, SubService::class, Service::class, Partner::class,
             GalleryCategory::class, GalleryImage::class, Legality::class, CompanyValue::class,
             MissionItem::class, Faq::class, Testimonial::class, ContactLine::class, FooterLink::class,
             Industry::class, ImpactStat::class, ApproachItem::class, InsightCard::class,

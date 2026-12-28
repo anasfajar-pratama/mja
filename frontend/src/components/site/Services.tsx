@@ -76,6 +76,34 @@ function ServiceModal({
               </div>
             </div>
           )}
+          {!!service.sub_services?.length && (
+            <div className="svc-modal-sec">
+              <h4>
+                <Icon name="i-box" /> Sub Layanan
+              </h4>
+              <div className="svc-sub-list">
+                {service.sub_services.map((sub) => {
+                  const subImage = sub.image_path || service.image_path
+                  return (
+                    <div className="svc-sub-item" key={sub.id}>
+                      <div className="svc-sub-thumb">
+                        {subImage ? (
+                          <img loading="lazy" src={mediaUrl(subImage)} alt={sub.title} />
+                        ) : (
+                          <Icon name={service.icon || 'i-box'} />
+                        )}
+                      </div>
+                      <div className="svc-sub-info">
+                        <b>{sub.title}</b>
+                        {sub.summary && <p>{sub.summary}</p>}
+                        {sub.description && <p>{sub.description}</p>}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
           <div className="svc-modal-actions">
             <a className="btn" href={`https://wa.me/${whatsapp}?text=${waText}`} target="_blank" rel="noopener noreferrer">
               <Icon name="i-phone" /> Konsultasi Layanan via WhatsApp

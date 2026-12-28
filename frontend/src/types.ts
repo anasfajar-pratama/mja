@@ -43,6 +43,18 @@ export interface Feature {
   is_active: boolean
 }
 
+export interface SubService {
+  id: number
+  service_id: number
+  service_title?: string | null
+  title: string
+  summary: string | null
+  description: string | null
+  image_path: string | null
+  sort: number
+  is_active: boolean
+}
+
 export interface Service {
   id: number
   slug: string
@@ -59,6 +71,7 @@ export interface Service {
   is_featured: boolean
   sort: number
   is_active: boolean
+  sub_services?: SubService[]
 }
 
 export interface Partner {

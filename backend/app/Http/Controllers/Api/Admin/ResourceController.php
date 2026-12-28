@@ -24,9 +24,13 @@ class ResourceController extends Controller
         $config = $this->config($resource);
         $model = $config['model'];
 
-        return response()->json(
-            $model::query()->orderBy('sort')->orderBy('id')->get()
-        );
+        $query = $model::query();
+
+        foreach ($config['order'] ?? ['sort' => 'asc', 'id' => 'asc'] as $column => $direction) {
+            $query->orderBy($column, $direction);
+        }
+
+        return response()->json($query->get());
     }
 
     public function show(string $resource, int $id)

@@ -72,6 +72,7 @@ export default function ServicesPage() {
   const currentIndex = ordered.findIndex((item) => item.id === active.id)
   const prev = ordered[(currentIndex - 1 + ordered.length) % ordered.length]
   const next = ordered[(currentIndex + 1) % ordered.length]
+  const subServices = active.sub_services ?? []
   const whatsapp = s['contact.whatsapp_number'] || ''
   const waText = encodeURIComponent(
     `Halo PT. Magali Jaya Abadi,\n\nSaya tertarik dengan layanan *${active.title}*.\nMohon informasi penawaran dan jadwal survei lokasi. Terima kasih.`,
@@ -175,38 +176,74 @@ export default function ServicesPage() {
                 </div>
 
                 <article className="svcp-card">
-                  <div className="svcp-media">
-                    <img src={mediaUrl(active.image_path)} alt={active.title} />
-                    <div className="svcp-media-tags">
-                      {active.category && <span className="svcp-pill">{active.category}</span>}
-                      {active.tag_label && (
-                        <span className="svcp-pill light">
-                          <Icon name={active.icon || 'i-check'} /> {active.tag_label}
-                        </span>
+                  <div className="svcp-top">
+                    <div className="svcp-media">
+                      <img src={mediaUrl(active.image_path)} alt={active.title} />
+                      <div className="svcp-media-tags">
+                        {active.category && <span className="svcp-pill">{active.category}</span>}
+                        {active.tag_label && (
+                          <span className="svcp-pill light">
+                            <Icon name={active.icon || 'i-check'} /> {active.tag_label}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="svcp-head">
+                      <div className="eyebrow">{active.category || 'Layanan Utama'}</div>
+                      <h2>{active.title}</h2>
+                      {active.summary && <p className="svcp-summary">{active.summary}</p>}
+                      {!!active.chips?.length && (
+                        <div className="svcp-chips">
+                          {active.chips.map((chip, i) => (
+                            <span key={i} className={chipClass(chip, i)}>
+                              {chip}
+                            </span>
+                          ))}
+                        </div>
                       )}
                     </div>
                   </div>
 
                   <div className="svcp-body">
-                    <div className="eyebrow">{active.category || 'Layanan Utama'}</div>
-                    <h2>{active.title}</h2>
-                    {active.summary && <p className="svcp-summary">{active.summary}</p>}
-                    {!!active.chips?.length && (
-                      <div className="svcp-chips">
-                        {active.chips.map((chip, i) => (
-                          <span key={i} className={chipClass(chip, i)}>
-                            {chip}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
                     {active.description && (
                       <div className="svcp-section">
                         <h3>
                           <Icon name="i-file" /> Tentang Layanan
                         </h3>
                         <p className="svcp-desc">{active.description}</p>
+                      </div>
+                    )}
+
+                    {subServices.length > 0 && (
+                      <div className="svcp-section svcp-subsection">
+                        <h3>
+                          <Icon name="i-box" /> Sub Layanan {active.title}
+                          <span className="svcp-subcount">{subServices.length} layanan</span>
+                        </h3>
+                        <div className="svcp-sub-grid">
+                          {subServices.map((sub) => {
+                            const subImage = sub.image_path || active.image_path
+                            return (
+                              <article className="svcp-sub-card" key={sub.id}>
+                                <div className="svcp-sub-media">
+                                  {subImage ? (
+                                    <img loading="lazy" src={mediaUrl(subImage)} alt={sub.title} />
+                                  ) : (
+                                    <span className="svcp-sub-placeholder">
+                                      <Icon name={active.icon || 'i-box'} />
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="svcp-sub-body">
+                                  <h4>{sub.title}</h4>
+                                  {sub.summary && <p className="svcp-sub-summary">{sub.summary}</p>}
+                                  {sub.description && <p className="svcp-sub-desc">{sub.description}</p>}
+                                </div>
+                              </article>
+                            )
+                          })}
+                        </div>
                       </div>
                     )}
 

@@ -19,4 +19,16 @@ class Service extends Model
         'is_active' => 'boolean',
         'sort' => 'integer',
     ];
+
+    public function subServices()
+    {
+        return $this->hasMany(SubService::class)->orderBy('sort')->orderBy('id');
+    }
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Service $service) {
+            $service->subServices()->delete();
+        });
+    }
 }
