@@ -238,6 +238,8 @@ export interface AdminUser {
   id: number
   name: string
   email: string
+  role: 'administrator' | 'admin'
+  avatar_path: string | null
   created_at: string
   updated_at: string
 }

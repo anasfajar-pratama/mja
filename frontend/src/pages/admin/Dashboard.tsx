@@ -2,12 +2,18 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../api/client'
 import { RESOURCES } from '../../admin/resources'
+import type { AdminUser } from '../../types'
 
 export default function Dashboard() {
   const { data } = useQuery<Record<string, number>>({
     queryKey: ['summary'],
     queryFn: async () => (await api.get('/admin/summary')).data,
   })
+  const { data: me } = useQuery<AdminUser>({
+    queryKey: ['me'],
+    queryFn: async () => (await api.get<AdminUser>('/me')).data,
+  })
+  const isAdministrator = me?.role === 'administrator'
 
   return (
     <>
@@ -45,12 +51,19 @@ export default function Dashboard() {
             <Link className="adm-btn ghost sm" to="/admin/sections">
               Kelola Section
             </Link>
-            <Link className="adm-btn ghost sm" to="/admin/users">
-              Kelola User
+            <Link className="adm-btn ghost sm" to="/admin/profile">
+              Profil Saya
             </Link>
-            <Link className="adm-btn ghost sm" to="/admin/audit-logs">
-              Audit Trail
-            </Link>
+            {isAdministrator && (
+              <>
+                <Link className="adm-btn ghost sm" to="/admin/users">
+                  Kelola User
+                </Link>
+                <Link className="adm-btn ghost sm" to="/admin/audit-logs">
+                  Audit Trail
+                </Link>
+              </>
+            )}
             <Link className="adm-btn dark sm" to="/admin/settings">
               Pengaturan Situs
             </Link>

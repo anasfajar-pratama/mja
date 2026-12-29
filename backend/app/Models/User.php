@@ -23,7 +23,14 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'avatar_path',
     ];
+
+    public function isAdministrator(): bool
+    {
+        return $this->role === 'administrator';
+    }
 
     /**
      * The attributes that should be hidden for serialization.

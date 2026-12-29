@@ -11,7 +11,9 @@ import SectionsPage from './pages/admin/SectionsPage'
 import SpeakUpReportsPage from './pages/admin/SpeakUpReportsPage'
 import UsersPage from './pages/admin/UsersPage'
 import AuditTrailPage from './pages/admin/AuditTrailPage'
+import ProfilePage from './pages/admin/ProfilePage'
 import RequireAuth from './components/admin/RequireAuth'
+import RequireAdministrator from './components/admin/RequireAdministrator'
 import { RESOURCES } from './admin/resources'
 
 export default function App() {
@@ -36,8 +38,23 @@ export default function App() {
         ))}
         <Route path="speak-up-reports" element={<SpeakUpReportsPage />} />
         <Route path="sections" element={<SectionsPage />} />
-        <Route path="users" element={<UsersPage />} />
-        <Route path="audit-logs" element={<AuditTrailPage />} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route
+          path="users"
+          element={
+            <RequireAdministrator>
+              <UsersPage />
+            </RequireAdministrator>
+          }
+        />
+        <Route
+          path="audit-logs"
+          element={
+            <RequireAdministrator>
+              <AuditTrailPage />
+            </RequireAdministrator>
+          }
+        />
         <Route path="settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

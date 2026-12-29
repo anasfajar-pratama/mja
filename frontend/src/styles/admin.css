@@ -173,6 +173,22 @@ table.adm-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .adm-audit-meta span { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--adm-muted); font-weight: 800; margin-bottom: 3px; }
 .adm-audit-meta b { display: block; font-size: 13px; color: var(--adm-navy); }
 .adm-audit-meta small { display: block; font-size: 11.5px; color: var(--adm-muted); margin-top: 2px; }
+.adm-side-profile { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); color: #fff; text-decoration: none; transition: all .15s ease; }
+.adm-side-profile:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.18); }
+.adm-side-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--adm-red), var(--adm-sky)); display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #fff; overflow: hidden; flex: 0 0 auto; }
+.adm-side-avatar-img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,.2); flex: 0 0 auto; }
+.adm-side-profile-txt { min-width: 0; }
+.adm-side-profile-txt b { display: block; font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.adm-side-profile-txt small { display: block; color: #9fb2cb; font-size: 10.5px; font-weight: 600; }
+.profile-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 4px; }
+.profile-avatar { width: 92px; height: 92px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #0b1d38, #173a6b); display: grid; place-items: center; color: #fff; font-size: 28px; font-weight: 900; flex: 0 0 auto; border: 3px solid #fff; box-shadow: 0 10px 24px rgba(11,29,56,.18); }
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-avatar-actions b { display: block; font-size: 14px; color: var(--adm-navy); }
+.profile-avatar-actions small { display: block; font-size: 12px; color: var(--adm-muted); margin-top: 2px; }
+.profile-role { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 42px; }
+.profile-role small { font-size: 11.5px; color: var(--adm-muted); }
+.profile-hint { margin: -4px 0 14px; font-size: 12.5px; color: var(--adm-muted); }
+.profile-actions { display: flex; justify-content: flex-end; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--adm-line); }
 @media (max-width: 640px) {
   .adm-section-item { flex-wrap: wrap; gap: 10px; }
   .adm-section-info { flex: 1 1 100%; order: 3; }

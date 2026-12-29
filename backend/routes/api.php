@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\Admin\SummaryController;
 use App\Http\Controllers\Api\Admin\UploadController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\SiteController;
 use App\Http\Controllers\Api\SpeakUpController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,7 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
+    Route::put('/profile', [ProfileController::class, 'update']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // Admin resources (config-driven CRUD in config/cms.php)
@@ -51,12 +53,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/admin/page-sections/reorder', [PageSectionController::class, 'reorder']);
     Route::patch('/admin/page-sections/{id}/active', [PageSectionController::class, 'updateActive'])->whereNumber('id');
 
-    // User management & audit trail (declared before the generic {resource} routes)
-    Route::get('/admin/users', [UserController::class, 'index']);
-    Route::post('/admin/users', [UserController::class, 'store']);
-    Route::put('/admin/users/{id}', [UserController::class, 'update'])->whereNumber('id');
-    Route::delete('/admin/users/{id}', [UserController::class, 'destroy'])->whereNumber('id');
-    Route::get('/admin/audit-logs', [AuditLogController::class, 'index']);
+    // User management & audit trail (administrator only, declared before the generic {resource} routes)
+    Route::middleware('administrator')->group(function () {
+        Route::get('/admin/users', [UserController::class, 'index']);
+        Route::post('/admin/users', [UserController::class, 'store']);
+        Route::put('/admin/users/{id}', [UserController::class, 'update'])->whereNumber('id');
+        Route::delete('/admin/users/{id}', [UserController::class, 'destroy'])->whereNumber('id');
+        Route::get('/admin/audit-logs', [AuditLogController::class, 'index']);
+    });
 
     Route::patch('/admin/{resource}/reorder', [ResourceController::class, 'reorder']);
     Route::patch('/admin/{resource}/{id}/active', [ResourceController::class, 'toggleActive']);

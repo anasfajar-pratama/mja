@@ -30,6 +30,7 @@ class AuditLog extends Model
         'page-sections' => 'Kelola Section',
         'speak-up-reports' => 'Laporan Speak Up',
         'users' => 'Kelola User',
+        'profile' => 'Profil Saya',
         'auth' => 'Autentikasi',
     ];
 

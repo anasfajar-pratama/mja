@@ -6,11 +6,12 @@ import type { AdminUser } from '../../types'
 interface UserFormState {
   name: string
   email: string
+  role: 'administrator' | 'admin'
   password: string
   password_confirmation: string
 }
 
-const emptyForm: UserFormState = { name: '', email: '', password: '', password_confirmation: '' }
+const emptyForm: UserFormState = { name: '', email: '', role: 'admin', password: '', password_confirmation: '' }
 
 const formatDate = (value?: string | null) => {
   if (!value) return '-'
@@ -63,7 +64,13 @@ export default function UsersPage() {
 
   const openEdit = (user: AdminUser) => {
     setEditing(user)
-    setForm({ name: user.name, email: user.email, password: '', password_confirmation: '' })
+    setForm({
+      name: user.name,
+      email: user.email,
+      role: user.role || 'admin',
+      password: '',
+      password_confirmation: '',
+    })
     setFormError('')
     setModalOpen(true)
   }
@@ -95,6 +102,7 @@ export default function UsersPage() {
       const payload: Record<string, string> = {
         name: form.name.trim(),
         email: form.email.trim(),
+        role: form.role,
       }
       if (form.password) {
         payload.password = form.password
@@ -153,6 +161,7 @@ export default function UsersPage() {
             <thead>
               <tr>
                 <th>Nama</th>
+                <th style={{ width: 140 }}>Role</th>
                 <th>Email</th>
                 <th style={{ width: 160 }}>Dibuat</th>
                 <th style={{ width: 150 }}></th>
@@ -161,14 +170,14 @@ export default function UsersPage() {
             <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={4} style={{ textAlign: 'center', padding: 28, color: 'var(--adm-muted)' }}>
+                  <td colSpan={5} style={{ textAlign: 'center', padding: 28, color: 'var(--adm-muted)' }}>
                     Memuat…
                   </td>
                 </tr>
               )}
               {!loading && users.length === 0 && (
                 <tr>
-                  <td colSpan={4} style={{ textAlign: 'center', padding: 28, color: 'var(--adm-muted)' }}>
+                  <td colSpan={5} style={{ textAlign: 'center', padding: 28, color: 'var(--adm-muted)' }}>
                     Belum ada user.
                   </td>
                 </tr>
@@ -182,6 +191,11 @@ export default function UsersPage() {
                         Anda
                       </span>
                     )}
+                  </td>
+                  <td>
+                    <span className={`adm-badge ${user.role === 'administrator' ? 'off' : 'info'}`}>
+                      {user.role === 'administrator' ? 'Administrator' : 'Admin'}
+                    </span>
                   </td>
                   <td>{user.email}</td>
                   <td>{formatDate(user.created_at)}</td>
@@ -241,6 +255,21 @@ export default function UsersPage() {
                         value={form.email}
                         onChange={(e) => set('email', e.target.value)}
                       />
+                    </div>
+                    <div className="adm-field">
+                      <label htmlFor="userRole">Role *</label>
+                      <select
+                        id="userRole"
+                        value={form.role}
+                        disabled={!!editing && editing.id === meId}
+                        onChange={(e) => set('role', e.target.value as UserFormState['role'])}
+                      >
+                        <option value="admin">Admin — kelola konten &amp; profil</option>
+                        <option value="administrator">Administrator — akses penuh</option>
+                      </select>
+                      {!!editing && editing.id === meId && (
+                        <div className="adm-help">Role akun sendiri tidak dapat diubah.</div>
+                      )}
                     </div>
                     <div className="adm-field">
                       <label htmlFor="userPassword">{editing ? 'Kata Sandi Baru (opsional)' : 'Kata Sandi *'}</label>

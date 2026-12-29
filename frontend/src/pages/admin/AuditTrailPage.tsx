@@ -18,6 +18,7 @@ const EXTRA_RESOURCE_LABELS: Record<string, string> = {
   'page-sections': 'Kelola Section',
   'speak-up-reports': 'Laporan Speak Up',
   users: 'Kelola User',
+  profile: 'Profil Saya',
 }
 
 const resourceLabel = (slug?: string | null) => {

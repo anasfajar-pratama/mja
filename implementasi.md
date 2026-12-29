@@ -7,6 +7,7 @@ Panduan langkah demi langkah menaikkan **MJA CMS** (Laravel 12 + React/Vite) ke 
 > - **Tidak perlu Node.js, Composer, atau SSH di server.** `vendor/` dan hasil build frontend (`backend/public/app`) diupload dari komputer lokal.
 > - **Jangan jalankan `db:seed` di database yang sudah berisi data CMS** (seeder akan me-reset konten). Untuk update situs yang sudah jalan, cukup `migrate --force` atau impor database lokal.
 > - Build SPA tetap disajikan di `/app/assets/...`, tetapi halaman situs (`/`, `/speak-up`, `/admin/...`) dilayani Laravel dari root domain.
+> - **Buku panduan pengguna CMS:** `panduan-penggunaan-admin.html` di root proyek lokal — satu file HTML mandiri berisi **panduan visual** (langkah bernomor + 49 screenshot asli admin) mulai dari login hingga seluruh fitur admin. Gambar bisa diklik untuk diperbesar. Tidak perlu diupload ke Hostinger; cukup dibuka di browser atau dibagikan filenya.
 
 ---
 
@@ -78,9 +79,11 @@ Supaya tidak ada file atau migrasi yang tertinggal saat upload:
   - `2026_12_28_000001_seed_default_sub_services.php` → mengisi default sub layanan dari `layanan.md` jika tabel masih kosong (MJA Clean: Housekeeping, Office Boy, Cleaning Service; Magali Hydro Water Jet: 10 sub layanan).
   - `2026_12_28_000002_create_audit_logs_table.php` → membuat tabel `audit_logs` (login, login gagal, logout, tambah/ubah/hapus CRUD, IP, user agent).
   - `2026_12_28_000003_add_audit_columns_to_content_tables.php` → menambah kolom `created_by` & `updated_by` ke seluruh tabel konten CMS.
+  - `2026_12_28_000004_add_role_and_avatar_to_users_table.php` → menambah kolom `role` (default `admin`) & `avatar_path` di tabel `users`; user pertama dijadikan `administrator`.
+- **Role akses:** `administrator` = akses penuh (termasuk Kelola User & Audit Trail); `admin` = kelola konten, pengaturan, laporan, dan Profil Saya (tanpa Kelola User & Audit Trail). Endpoint Kelola User & Audit Trail diproteksi middleware `administrator` (403 untuk admin biasa); AdminUserSeeder membuat `admin@mja.local` sebagai `administrator`.
 - Perilaku urutan otomatis (semua resource CRUD yang punya field `sort`): saat **create** urutan otomatis diisi paling akhir (input urutan diabaikan/disembunyikan di form tambah); saat **update** angka urutan memindahkan posisi item dan item lain menyesuaikan sehingga tidak ada duplikat; saat **delete** urutan sisa dinormalisasi (1..N). Sub Layanan diurutkan per layanan induk; Link Footer per kolom (area).
 - API publik baru: `POST /api/speak-up` (throttle 10×/menit) dengan lampiran disimpan di `storage/app/public/media/speak-up/`; `GET /api/site` menyertakan `page_sections` (urutan section aktif per halaman) dan `sub_services` aktif di tiap layanan.
-- API admin baru: `GET|PUT|DELETE /api/admin/speak-up-reports`, `GET /api/admin/page-sections`, `POST /api/admin/page-sections/reorder`, `PATCH /api/admin/page-sections/{id}/active`, resource `sub-services` (CRUD via `/api/admin/sub-services`, field `service_id` mereferensi layanan induk), `GET|POST|PUT|DELETE /api/admin/users` (kelola user), dan `GET /api/admin/audit-logs` (log login & CRUD, mendukung filter `action` dan `q`).
+- API admin baru: `GET|PUT|DELETE /api/admin/speak-up-reports`, `GET /api/admin/page-sections`, `POST /api/admin/page-sections/reorder`, `PATCH /api/admin/page-sections/{id}/active`, resource `sub-services` (CRUD via `/api/admin/sub-services`, field `service_id` mereferensi layanan induk), `PUT /api/profile` (profil sendiri: nama, email, foto `avatar_path`, ganti password dengan `current_password`), `GET|POST|PUT|DELETE /api/admin/users` (khusus administrator), dan `GET /api/admin/audit-logs` (khusus administrator, filter `action` dan `q`).
 - Login, login gagal, logout, dan setiap create/update/delete/reorder/toggle di admin otomatis tercatat ke `audit_logs` beserta nama user, modul, keterangan, dan IP.
 - Model baru: `SpeakUpReport`, `SpeakUpSection`, `PageSection`, `SubService`, `AuditLog`, `Industry`, `ImpactStat`, `ApproachItem`, `InsightCard`.
 - Seeder baru: `SpeakUpSeeder`, `SubServiceSeeder` (dipanggil di `DatabaseSeeder` setelah `SiteContentSeeder`).
@@ -91,15 +94,16 @@ Supaya tidak ada file atau migrasi yang tertinggal saat upload:
 - Menu **Pengaturan → Kelola Section** (`/admin/sections`): atur urutan (naik/turun) dan aktif/nonaktifkan section untuk **Beranda** (16 section) dan **Halaman Speak Up** (6 section); perubahan langsung tersimpan otomatis dan dipakai halaman publik.
 - Menu **Konten → Sub Layanan** (`/admin/sub-services`): tambah/ubah/hapus sub layanan secara dinamis per layanan induk, lengkap dengan pilihan layanan induk, nama, ringkasan, penjelasan lengkap, gambar (upload), urutan, dan status aktif. Sub layanan tampil di halaman `/layanan/:slug` dan popup layanan di beranda.
 - Menu **Konten → Panduan Speak Up** (`/admin/speakup-sections`).
-- Menu **Sistem → Kelola User** (`/admin/users`): daftar user admin, tambah user (nama, email, kata sandi + konfirmasi), ubah user (nama/email, ganti kata sandi opsional), hapus user. Tidak bisa menghapus akun sendiri atau user terakhir.
-- Menu **Sistem → Audit Trail** (`/admin/audit-logs`): tabel log waktu, user, aksi (Login / Login Gagal / Logout / Tambah / Ubah / Hapus), modul, keterangan, dan IP; dilengkapi pencarian dan filter aksi.
+- Menu **Sistem → Kelola User** (`/admin/users`, khusus **Administrator**): daftar user admin lengkap dengan badge role, tambah user (nama, email, role Admin/Administrator, kata sandi + konfirmasi), ubah user (nama/email/role, ganti kata sandi opsional), hapus user. Tidak bisa menghapus akun sendiri, mengubah role akun sendiri, atau menghapus/menurunkan administrator terakhir.
+- Menu **Sistem → Audit Trail** (`/admin/audit-logs`, khusus **Administrator**): tabel log waktu, user, aksi (Login / Login Gagal / Logout / Tambah / Ubah / Hapus), modul, keterangan, dan IP; dilengkapi pencarian dan filter aksi.
+- Menu **Akun → Profil Saya** (`/admin/profile`, semua user admin): ubah nama, email, unggah/hapus foto profil (avatar tampil di sidebar), dan ganti kata sandi sendiri (wajib isi kata sandi saat ini). Role hanya bisa diubah Administrator lewat Kelola User. Sidebar menampilkan foto/inisial, nama, dan role user yang login; menu Sistem otomatis tersembunyi untuk role Admin.
 - Di setiap form detail/edit konten (semua resource CRUD) bagian bawah menampilkan **Dibuat oleh** dan **Terakhir diupdate oleh** beserta tanggal/waktunya; tombol Urutan tidak ditampilkan saat tambah data baru (otomatis paling akhir).
 - Pengaturan Situs mendapat grup **Section Speak Up** (30 key `speakup.*`).
 - Dashboard menampilkan jumlah `speak_up_reports` dan shortcut ke Kelola Section.
 
 **Build frontend terbaru**
 
-- `backend/public/app/index.html`, `assets/index-s_aID6oO.css`, `assets/index-CnupcRJM.js` (nama hash berubah setiap `npm run build`; selalu upload seluruh folder `app` — `index.html` dan `assets/` harus dari build yang sama).
+- `backend/public/app/index.html`, `assets/index-BEvPT4xU.css`, `assets/index-DGClh3_k.js` (nama hash berubah setiap `npm run build`; selalu upload seluruh folder `app` — `index.html` dan `assets/` harus dari build yang sama).
 
 ---
 
@@ -357,9 +361,8 @@ $tasks = [
     // Hanya bila perlu generate APP_KEY dari server:
     // 'key:generate' => ['--force' => true],
 
-    // Opsional (cache produksi):
+    // Opsional (cache produksi) — JANGAN pakai route:cache (ada closure route):
     // 'config:cache' => [],
-    // 'route:cache' => [],
     // 'view:cache' => [],
 ];
 
@@ -392,13 +395,14 @@ Catatan:
 Setelah `.env` final dan migrasi selesai, jalankan lewat runner (satu per satu atau sekaligus):
 
 ```
-optimize:clear  →  config:cache  →  route:cache  →  view:cache
+optimize:clear  →  config:cache  →  view:cache
 ```
 
 Lalu hapus `_run.php`.
 
+- **Jangan jalankan `route:cache`** — aplikasi memakai closure route (SPA fallback & `/storage/{path}`), sehingga `route:cache` akan gagal.
 - Setiap kali mengubah `.env`, `config/`, `routes/`, atau mengupload kode baru: jalankan **`optimize:clear`** dulu sebelum cache ulang.
-- Kalau `route:cache`/`config:cache` bermasalah di server, cukup `optimize:clear` dan biarkan tanpa cache — aplikasi tetap berfungsi normal.
+- Kalau `config:cache` bermasalah di server, cukup `optimize:clear` dan biarkan tanpa cache — aplikasi tetap berfungsi normal.
 
 ---
 
@@ -438,13 +442,15 @@ Pastikan `APP_URL` dan `FRONTEND_URL` di `.env` memakai `https://`.
 | `https://domainanda.com/app` | Redirect ke `/` |
 | `https://domainanda.com/admin/login` | Halaman login admin tampil |
 | Login admin | Masuk dashboard; statistik termasuk **speak up reports** |
-| Sidebar admin | Ada menu baru: **Sub Layanan**, **Industri**, **Dampak (Statistik)**, **Pendekatan Kami**, **Wawasan**, **Panduan Speak Up**, **Laporan Speak Up**, **Kelola User**, **Audit Trail**, **Kelola Section** |
+| Sidebar admin | Ada menu baru: **Sub Layanan**, **Industri**, **Dampak (Statistik)**, **Pendekatan Kami**, **Wawasan**, **Panduan Speak Up**, **Laporan Speak Up**, **Profil Saya**, **Kelola Section**; khusus administrator: **Kelola User**, **Audit Trail**; blok profil (avatar/inisial, nama, role) di bawah sidebar |
 | Admin → Kelola Section | Tab **Beranda** (16 section) & **Halaman Speak Up** (6 section); toggle tampil/sembunyi dan tombol naik/turun tersimpan otomatis; perubahan langsung terlihat di halaman publik |
 | Admin → Sub Layanan | 13 sub layanan default tampil (dikelompokkan per layanan induk); tombol **+ Tambah Sub Layanan** membuka form dengan dropdown layanan induk, nama, ringkasan, penjelasan, upload gambar, urutan, aktif |
 | Admin → CRUD urutan otomatis | Saat tambah data, field Urutan tidak muncul & otomatis paling akhir; saat ubah urutan, data lain menyesuaikan; saat hapus, urutan sisa menjadi 1..N tanpa dobel |
 | Admin → detail konten | Bagian bawah modal edit menampilkan **Dibuat oleh** dan **Terakhir diupdate oleh** beserta waktu |
-| Admin → Kelola User | Tambah/ubah/hapus user admin + ubah password; login dengan user baru berhasil; tidak bisa hapus akun sendiri |
-| Admin → Audit Trail | Log login, login gagal, logout, dan aktivitas CRUD tampil lengkap (user, aksi, modul, keterangan, IP); filter aksi & pencarian berfungsi |
+| Admin → Kelola User (Administrator) | Tambah/ubah/hapus user admin + role (Admin/Administrator) + ubah password; login dengan user baru berhasil; tidak bisa hapus akun sendiri / ubah role sendiri |
+| Admin → Audit Trail (Administrator) | Log login, login gagal, logout, dan aktivitas CRUD tampil lengkap (user, aksi, modul, keterangan, IP); filter aksi & pencarian berfungsi |
+| Admin biasa (role Admin) | Menu Sistem (Kelola User & Audit Trail) tersembunyi; akses langsung `/admin/users` atau `/admin/audit-logs` dialihkan ke Dashboard; API mengembalikan 403 |
+| Profil Saya (`/admin/profile`) | Semua user bisa ubah nama, email, foto profil, dan ganti password sendiri (dengan kata sandi saat ini); avatar tampil di sidebar |
 | Halaman `/layanan/mja-clean` | Section **Sub Layanan MJA Clean** tampil (Housekeeping, Office Boy, Cleaning Service) dengan gambar & penjelasan; juga muncul di popup layanan beranda |
 | Pengaturan Situs | Ada grup **Section Speak Up** (30 key `speakup.*`) |
 | `https://domainanda.com/layanan` & `/layanan/mja-clean` | Halaman Layanan Kami tampil; navigasi sidebar/dropdown & pager berfungsi; refresh tidak 404 |
@@ -503,6 +509,8 @@ Pastikan `APP_URL` dan `FRONTEND_URL` di `.env` memakai `https://`.
 | **`[vite] http proxy error`** | Hanya muncul di dev lokal saat Laravel belum jalan; tidak terjadi di produksi. |
 | **File Manager gagal upload zip besar** | Upload lewat FTP (FileZilla) atau pecah zip (`vendor` terpisah). Pastikan semua folder terekstrak ke path yang benar. |
 | **Perubahan `.env` tidak berpengaruh** | Jalankan `optimize:clear` lalu `config:cache` ulang via runner. |
+| **Menu Kelola User / Audit Trail hilang atau 403** | Akun yang login ber-role `admin` (bukan `administrator`). Minta Administrator mengubah role di Kelola User. Setelah update/migrasi `2026_12_28_000004`, user pertama otomatis jadi `administrator`; jika database diimpor dari lokal, role ikut terbawa. |
+| **Gagal ganti password di Profil Saya** | Isi juga **Kata Sandi Saat Ini** (wajib saat mengganti password) dan pastikan password baru minimal 8 karakter + konfirmasi sama. |
 
 ---
 
@@ -516,14 +524,15 @@ Pastikan `APP_URL` dan `FRONTEND_URL` di `.env` memakai `https://`.
 - [ ] `mja/backend/.env` produksi lengkap: `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `APP_URL=https://...`, DB, `FILESYSTEM_DISK=public`, `LOG_LEVEL=error`
 - [ ] Permission `storage` & `bootstrap/cache` writable (folder 755/775)
 - [ ] Runner `_run.php` menjalankan `migrate --force` (dan `db:seed --force` hanya jika instalasi baru) lalu **dihapus**
-- [ ] `optimize:clear` + (opsional) `config:cache` / `route:cache` / `view:cache` sudah dijalankan, lalu runner dihapus
+- [ ] `optimize:clear` + (opsional) `config:cache` / `view:cache` sudah dijalankan (jangan `route:cache`), lalu runner dihapus
 - [ ] PHP 8.2+, ekstensi lengkap, `upload_max_filesize`/`post_max_size` 64M
 - [ ] SSL aktif + Force HTTPS
 - [ ] **Ganti password admin default** (`admin@mja.local` / `admin12345` jika hasil seed)
 - [ ] Uji: landing, hero, `/storage/media/...`, `/speak-up`, popup pengaduan + kirim + cek admin Laporan Speak Up, upload media, halaman admin refresh
 - [ ] Uji **Kelola Section** (toggle & urutan) dan pastikan halaman publik berubah sesuai
 - [ ] Uji **Sub Layanan**: tambah sub layanan + upload gambar + penjelasan via admin, cek tampil di `/layanan/:slug` dan popup layanan
-- [ ] Uji **auto-sort** (create/update/delete urutan), **Kelola User** (tambah/edit/hapus), dan **Audit Trail** (log login & CRUD)
+- [ ] Uji **auto-sort** (create/update/delete urutan), **Kelola User** (tambah/edit/hapus + role), dan **Audit Trail** (log login & CRUD)
+- [ ] Uji **role akses**: user role Admin tidak melihat/membuka Kelola User & Audit Trail; **Profil Saya** bisa ubah data, foto profil, dan password sendiri
 - [ ] Uji info **Dibuat oleh / Terakhir diupdate oleh** di modal edit konten
 - [ ] Pengaturan Situs → Section Speak Up sudah muncul & bisa diedit
 - [ ] Backup otomatis aktif + simpan backup DB, media, `.env`
