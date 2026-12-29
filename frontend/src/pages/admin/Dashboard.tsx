@@ -45,6 +45,12 @@ export default function Dashboard() {
             <Link className="adm-btn ghost sm" to="/admin/sections">
               Kelola Section
             </Link>
+            <Link className="adm-btn ghost sm" to="/admin/users">
+              Kelola User
+            </Link>
+            <Link className="adm-btn ghost sm" to="/admin/audit-logs">
+              Audit Trail
+            </Link>
             <Link className="adm-btn dark sm" to="/admin/settings">
               Pengaturan Situs
             </Link>

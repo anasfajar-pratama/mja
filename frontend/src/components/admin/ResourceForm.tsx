@@ -10,6 +10,19 @@ type Option = { value: string; label: string }
 const isList = (f: FieldDef) => f.type === 'list'
 const isJson = (f: FieldDef) => f.type === 'json'
 
+const formatDateTime = (value: unknown): string => {
+  if (!value) return ''
+  const date = new Date(String(value))
+  if (Number.isNaN(date.getTime())) return ''
+  return date.toLocaleString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
 function buildEditor(resource: ResourceDef, record: Record<string, unknown> | null): EditorState {
   const state: EditorState = {}
   for (const f of resource.fields) {
@@ -305,18 +318,36 @@ export default function ResourceForm({
           {error && <div className="adm-alert error">{error}</div>}
           <div className="adm-form">
             <div className="adm-grid2">
-              {resource.fields.map((field) => (
-                <div key={field.name} style={field.span && field.span > 1 ? { gridColumn: '1 / -1' } : undefined}>
-                  <Field
-                    field={field}
-                    value={editor[field.name]}
-                    options={field.optionsFrom ? options[field.name] : field.options}
-                    onChange={(v) => set(field.name, v)}
-                  />
-                </div>
-              ))}
+              {resource.fields.map((field) => {
+                if (!record?.id && field.name === 'sort') return null
+                return (
+                  <div key={field.name} style={field.span && field.span > 1 ? { gridColumn: '1 / -1' } : undefined}>
+                    <Field
+                      field={field}
+                      value={editor[field.name]}
+                      options={field.optionsFrom ? options[field.name] : field.options}
+                      onChange={(v) => set(field.name, v)}
+                    />
+                  </div>
+                )
+              })}
             </div>
           </div>
+
+          {record?.id ? (
+            <div className="adm-audit-meta">
+              <div>
+                <span>Dibuat oleh</span>
+                <b>{String(record.created_by_name || 'Tidak tercatat')}</b>
+                {record.created_at ? <small>{formatDateTime(record.created_at)}</small> : null}
+              </div>
+              <div>
+                <span>Terakhir diupdate oleh</span>
+                <b>{String(record.updated_by_name || 'Tidak tercatat')}</b>
+                {record.updated_at ? <small>{formatDateTime(record.updated_at)}</small> : null}
+              </div>
+            </div>
+          ) : null}
         </div>
         <div className="adm-modal-foot">
           <button className="adm-btn ghost" type="button" onClick={onCancel}>

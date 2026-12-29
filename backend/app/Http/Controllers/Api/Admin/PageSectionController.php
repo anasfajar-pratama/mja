@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\PageSection;
 use Illuminate\Http\Request;
 
@@ -57,6 +58,13 @@ class PageSectionController extends Controller
         $section = PageSection::findOrFail($id);
         $section->update(['is_active' => $data['is_active']]);
 
+        AuditLog::record(
+            'update',
+            'page-sections',
+            $section->id,
+            ($data['is_active'] ? 'Menampilkan' : 'Menyembunyikan').' section "'.$section->section_key.'" (halaman '.$section->page.')'
+        );
+
         return response()->json($section);
     }
 
@@ -75,6 +83,8 @@ class PageSectionController extends Controller
                 ->where('section_key', $key)
                 ->update(['sort' => $position + 1]);
         }
+
+        AuditLog::record('update', 'page-sections', null, 'Mengubah urutan section halaman '.$data['page']);
 
         return response()->json(['ok' => true]);
     }

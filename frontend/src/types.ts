@@ -220,6 +220,28 @@ export interface SpeakUpReport {
   updated_at: string
 }
 
+export interface AuditLog {
+  id: number
+  user_id: number | null
+  user_name: string | null
+  action: string
+  resource: string | null
+  resource_id: number | null
+  description: string | null
+  ip_address: string | null
+  user_agent: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface AdminUser {
+  id: number
+  name: string
+  email: string
+  created_at: string
+  updated_at: string
+}
+
 export interface SiteData {
   settings: SettingMap
   hero_slides: HeroSlide[]

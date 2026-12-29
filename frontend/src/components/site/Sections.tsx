@@ -347,7 +347,10 @@ export function Customers({ settings, partners }: { settings: SettingMap; partne
         <div className="logos">
           {partners.map((p) => (
             <div className="logo-tile" key={p.id} title={p.name}>
-              <img loading="lazy" src={mediaUrl(p.logo_path)} alt={p.name} />
+              <div className="logo-tile-media">
+                <img loading="lazy" src={mediaUrl(p.logo_path)} alt={p.name} />
+              </div>
+              <div className="logo-tile-name">{p.name}</div>
             </div>
           ))}
         </div>

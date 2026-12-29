@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 
@@ -26,6 +27,8 @@ class SettingsController extends Controller
                 ['setting_value' => $value, 'setting_group' => explode('.', $key)[0]],
             );
         }
+
+        AuditLog::record('update', 'settings', null, 'Memperbarui Pengaturan Situs');
 
         return response()->json($this->all());
     }

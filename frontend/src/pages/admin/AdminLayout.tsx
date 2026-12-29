@@ -38,6 +38,9 @@ export default function AdminLayout() {
           ))}
           <div className="adm-nav-group">Laporan</div>
           <NavLink to="/admin/speak-up-reports">Laporan Speak Up</NavLink>
+          <div className="adm-nav-group">Sistem</div>
+          <NavLink to="/admin/users">Kelola User</NavLink>
+          <NavLink to="/admin/audit-logs">Audit Trail</NavLink>
           <div className="adm-nav-group">Pengaturan</div>
           <NavLink to="/admin/sections">Kelola Section</NavLink>
           <NavLink to="/admin/settings">Pengaturan Situs</NavLink>

@@ -40,7 +40,12 @@ export const ICON_OPTIONS = [
 
 const iconField: FieldDef = { name: 'icon', label: 'Ikon', type: 'select', options: ICON_OPTIONS }
 const activeField: FieldDef = { name: 'is_active', label: 'Aktif', type: 'checkbox' }
-const sortField: FieldDef = { name: 'sort', label: 'Urutan', type: 'number' }
+const sortField: FieldDef = {
+  name: 'sort',
+  label: 'Urutan',
+  type: 'number',
+  help: 'Saat menambah data, urutan otomatis diisi paling akhir. Saat mengubah, masukkan posisi baru — data lain menyesuaikan agar tidak dobel.',
+}
 
 export const RESOURCES: ResourceDef[] = [
   {

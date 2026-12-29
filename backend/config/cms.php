@@ -71,6 +71,7 @@ return [
         'sub-services' => [
             'model' => \App\Models\SubService::class,
             'order' => ['service_id' => 'asc', 'sort' => 'asc', 'id' => 'asc'],
+            'sort_scope' => 'service_id',
             'rules' => [
                 'service_id' => 'required|integer|exists:services,id',
                 'title' => 'required|string|max:255',
@@ -178,6 +179,7 @@ return [
 
         'footer-links' => [
             'model' => \App\Models\FooterLink::class,
+            'sort_scope' => 'area',
             'rules' => [
                 'area' => 'required|in:nav,services',
                 'label' => 'required|string|max:255',
